@@ -1,0 +1,2061 @@
+<!DOCTYPE html>
+<!--
+  淡水河帆船賽 v1.0 公開版
+  © 2026 emmetyu
+  本遊戲為學術研究與教育用途製作，非營利，採 CC BY-NC-SA 4.0 授權（姓名標示─非商業性─相同方式分享）。遊戲中出現的地名、宮廟名稱及相關內容，權利皆屬原單位所有，不在授權範圍內；本遊戲與遊戲中出現的宮廟無合作或授權關係。
+-->
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="theme-color" content="#1d2b33">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>淡水河帆船賽 v1.0 公開版</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="淡水河帆船賽">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;background:#1d2b33;overflow:hidden;touch-action:none;-webkit-user-select:none;user-select:none;
+  font-family:"Noto Sans TC","PingFang TC","Microsoft JhengHei","Heiti TC",sans-serif;color:#2b2118}
+input{-webkit-user-select:text;user-select:text}
+#wrap{width:100%;height:100%;height:100dvh;display:flex;align-items:center;justify-content:center}
+#stage{position:relative;overflow:hidden;border-radius:.4em;box-shadow:0 0 2em rgba(0,0,0,.5)}
+#cv{position:absolute;inset:0;width:100%;height:100%;display:block}
+#hud{position:absolute;left:0;right:0;top:0;display:none;gap:.4em;align-items:center;justify-content:space-between;
+  padding:.5em .7em;background:linear-gradient(rgba(30,22,14,.78),rgba(30,22,14,0));color:#fff5e0;font-size:.9em}
+#hud .mute{background:none;border:none;font-size:1.1em;cursor:pointer;padding:0 .1em;line-height:1}
+#hud b{font-weight:700;color:#ffd770}
+#lives{letter-spacing:.05em}
+.siltwrap{display:flex;align-items:center;gap:.3em;font-size:.85em}
+.silt{width:3em;height:.7em;border-radius:.4em;background:rgba(255,255,255,.25);overflow:hidden}
+.silt i{display:block;height:100%;width:0;background:linear-gradient(90deg,#e9cf8a,#c98a3c)}
+#toast{position:absolute;left:50%;top:3.2em;transform:translateX(-50%);padding:.45em .9em;border-radius:2em;
+  background:#fff3cf;color:#5a3a12;font-weight:700;font-size:.95em;white-space:nowrap;opacity:0;transition:opacity .25s;pointer-events:none;
+  box-shadow:0 .2em .6em rgba(0,0,0,.3)}
+#toast.warn{background:#ffe1d6;color:#8a2c12}
+#toast.show{opacity:1}
+#count{position:absolute;left:0;right:0;top:34%;text-align:center;font-size:6em;font-weight:900;color:#fff3cf;
+  text-shadow:0 .06em 0 #7d2b15,0 0 .3em rgba(0,0,0,.6);pointer-events:none;display:none}
+#count.small{font-size:3.6em}
+.panel{position:absolute;inset:0;display:none;align-items:center;justify-content:center;background:rgba(18,28,34,.72);padding:1em}
+.panel.on{display:flex}
+.box{background:#f6ecd6;border:.2em solid #8b5a2b;border-radius:.8em;padding:1.1em 1.2em;width:100%;max-height:100%;overflow:auto;
+  box-shadow:0 .4em 1.5em rgba(0,0,0,.4);line-height:1.6}
+.box h1{font-size:1.7em;color:#7a3b12;letter-spacing:.08em;text-align:center}
+.box h2{font-size:1em;color:#8b5a2b;text-align:center;margin-bottom:.6em;font-weight:500}
+.box h3{font-size:.98em;color:#7a3b12;margin:.7em 0 .2em}
+.box p{font-size:.88em;margin:.25em 0}
+.box .note{font-size:.72em;color:#8a7458;margin-top:.6em}
+.namerow{display:flex;gap:.5em;align-items:center;margin-top:.8em}
+.namerow label{font-weight:700;color:#7a3b12;font-size:.95em;white-space:nowrap}
+.namerow input{flex:1;min-width:0;font-size:1em;padding:.4em .6em;border:.12em solid #8b5a2b;border-radius:.4em;background:#fffaf0;font-family:inherit;color:#2b2118}
+.btn{display:block;margin:.9em auto 0;padding:.55em 2.2em;font-size:1.1em;font-weight:700;color:#fff;background:#b5482a;border:none;
+  border-radius:2em;cursor:pointer;font-family:inherit;box-shadow:0 .2em 0 #7d2b15}
+.btn:active{transform:translateY(.15em);box-shadow:none}
+.btn.sub{background:#8b5a2b;box-shadow:0 .2em 0 #5c3a19;font-size:.95em}
+.row2{display:flex;gap:.6em;justify-content:center;align-items:center;margin-top:.9em}
+.row2 .btn{margin:0;padding:.5em 1.4em}
+.stats{display:flex;justify-content:space-around;margin:.5em 0;text-align:center}
+.stats div{font-size:.74em;color:#8b5a2b}
+.stats b{display:block;font-size:1.55em;color:#7a3b12}
+.cards{display:grid;grid-template-columns:1fr 1fr 1fr;gap:.45em;margin-top:.4em}
+.card{border-radius:.5em;padding:.5em .4em;text-align:center;font-size:.88em;cursor:pointer;border:.15em solid #c9a66b;background:#fffaf0}
+.card.got{background:linear-gradient(#fff6d8,#f3dfa6);font-weight:700;color:#6a3a10}
+.card.miss{color:#a8957a;border-style:dashed;cursor:default}
+.card small{display:block;font-weight:400;font-size:.8em;color:#8b6a40}
+table.rank{width:100%;border-collapse:collapse;font-size:.85em;margin-top:.3em}
+table.rank th{color:#8b5a2b;font-weight:500;border-bottom:.1em solid #c9a66b;padding:.2em .3em;text-align:left}
+table.rank td{padding:.25em .3em;border-bottom:.06em dashed #dcc69a}
+table.rank td.n{text-align:right;font-variant-numeric:tabular-nums}
+table.rank tr.me td{background:#ffe7a8;font-weight:700}
+.empty{font-size:.82em;color:#a8957a;text-align:center;padding:.4em}
+.linkbtn{background:none;border:none;color:#a8957a;font-size:.72em;text-decoration:underline;cursor:pointer;font-family:inherit;display:block;margin:.4em auto 0}
+.toggles{margin-top:.2em !important}
+.toggles .linkbtn{margin:.2em .7em 0}
+/* 模式與航段選項 */
+.optrow{display:flex;align-items:center;gap:.5em;margin:.45em 0}
+.optrow .ol{font-weight:700;color:#7a3b12;font-size:.9em;white-space:nowrap;width:2.6em}
+.chips{display:flex;flex-wrap:wrap;gap:.35em}
+.chip{font-family:inherit;font-size:.88em;padding:.35em .8em;border-radius:2em;border:.12em solid #8b5a2b;background:#fffaf0;color:#6a3a10;cursor:pointer}
+.chip.on{background:#b5482a;color:#fff;border-color:#7d2b15;font-weight:700}
+.stagedesc{text-align:center;font-size:.82em !important;color:#8b5a2b;margin:.2em 0 .2em !important}
+#tideTag{position:absolute;left:50%;top:6.4em;transform:translateX(-50%);display:none;padding:.25em .8em;border-radius:2em;font-size:.8em;font-weight:700;color:#fff;background:rgba(40,90,140,.9);white-space:nowrap;pointer-events:none}
+#tideTag.warn{background:rgba(200,120,30,.92)}
+/* 規則小卡 */
+.deck{width:100%;display:flex;flex-direction:column;align-items:center;perspective:60em}
+.rcard{width:88%;min-height:28em;background:linear-gradient(#fffaf0,#f3e2b8);border:.25em solid #8b5a2b;border-radius:1em;
+  padding:1.2em 1.2em 1em;box-shadow:0 .5em 1.5em rgba(0,0,0,.45);text-align:center;display:flex;flex-direction:column;align-items:center;
+  transition:transform .2s ease-in,opacity .2s;transform-style:preserve-3d;cursor:pointer;position:relative}
+.rcard.out{transform:rotateY(-90deg);opacity:.3}
+.rcard.inpre{transform:rotateY(90deg);opacity:.3;transition:none}
+.rcard .pg{position:absolute;top:.6em;right:.9em;font-size:.75em;color:#a8875a}
+.rcard .tag{font-size:.75em;color:#fff;background:#b5482a;border-radius:2em;padding:.1em .8em;margin-bottom:.6em}
+.rcard .ill{height:9em;display:flex;align-items:center;justify-content:center;gap:.8em;margin:.3em 0 .6em}
+.rcard .ill svg{height:7.5em;width:auto;max-width:44%}
+.rcard h3{font-size:1.35em;color:#7a3b12;margin:.2em 0 .4em}
+.rcard p{font-size:.95em;line-height:1.7;margin:.2em 0}
+.rcard .hint{margin-top:auto;font-size:.72em;color:#a8875a;padding-top:.6em}
+.keys{display:flex;flex-direction:column;align-items:center;gap:.3em}
+.keys span{display:inline-block;min-width:2.2em;padding:.25em .5em;margin:0 .15em;border:.12em solid #8b5a2b;border-bottom-width:.3em;border-radius:.4em;background:#fff;font-weight:700;color:#5a3a12}
+.dots{display:flex;gap:.45em;margin:.9em 0 .2em}
+.dots i{width:.6em;height:.6em;border-radius:50%;background:rgba(255,255,255,.35)}
+.dots i.on{background:#ffd770;transform:scale(1.25)}
+.linkbtn.light{color:#e8d9b8}
+/* 橫式版面 */
+.land .box{max-width:36em}
+.land .rcard{min-height:16em;width:90%;flex-direction:row;align-items:stretch;gap:1em;padding:1.2em 1.4em}
+.land .rcard .ill{width:40%;height:auto;margin:0}
+.land .rcard .ill svg{height:8.5em}
+.land .rcard .txt{align-items:flex-start;text-align:left;flex:1}
+.land #count{top:28%}
+.land #toast{top:4.4em}
+.rcard .txt{display:flex;flex-direction:column;align-items:center;flex:1;width:100%}
+/* 說書人對話框 */
+#talk{position:absolute;left:.7em;right:.7em;bottom:5.6em;display:none;gap:.8em;align-items:flex-start;
+  background:linear-gradient(#fffaf0,#f3e2b8);border:.22em solid #8b5a2b;border-radius:.8em;padding:.8em .9em;
+  box-shadow:0 .4em 1.2em rgba(0,0,0,.45);cursor:pointer}
+#talk.on{display:flex;animation:talkin .25s ease-out}
+@keyframes talkin{from{transform:translateY(1em);opacity:0}to{transform:none;opacity:1}}
+#talk .av{flex:0 0 4.2em;height:4.2em;border-radius:50%;background:#e8d3a5;border:.15em solid #8b5a2b;overflow:hidden}
+#talk .av svg{width:100%;height:100%}
+#talk .bd{flex:1;min-width:0}
+#talk .cardline{font-size:.8em;font-weight:700;color:#7a3b12;background:#ffe7a8;border-radius:.3em;padding:.15em .5em;margin-bottom:.35em;width:max-content;max-width:100%}
+#talk .nm{display:inline-block;font-size:.8em;font-weight:700;color:#fff;background:#8b5a2b;border-radius:.3em;padding:.05em .6em;margin-bottom:.3em}
+#talk .tx{font-size:1em;line-height:1.65;min-height:3.3em;color:#2b2118}
+#talk .nx{text-align:right;font-size:.85em;font-weight:700;color:#b5482a;margin-top:.2em;animation:blink 1s infinite}
+#talk .pause{position:absolute;top:-1.6em;left:.4em;font-size:.75em;color:#fff3cf;background:rgba(30,22,14,.7);border-radius:1em;padding:.1em .7em}
+@keyframes blink{50%{opacity:.35}}
+.land #talk{left:50%;right:auto;width:36em;transform:translateX(-50%);bottom:5em}
+.land #talk.on{animation:none}
+#talk.top{bottom:auto;top:3em}
+#talk.top .pause{top:auto;bottom:-1.6em}
+/* 即時排名榜 */
+#board{position:absolute;left:.5em;bottom:6.4em;display:none;flex-direction:column;gap:.2em;font-size:.78em;pointer-events:none}
+#board .row{display:flex;align-items:center;gap:.4em;background:rgba(30,22,14,.68);color:#fff5e0;border-radius:.45em;padding:.2em .6em .2em .35em;min-width:9.5em}
+#board .row.me{background:rgba(196,87,47,.92);font-weight:700;box-shadow:0 0 0 .12em #ffd770}
+#board .pos{font-weight:900;color:#ffd770;width:1.1em;text-align:center}
+#board .sw{width:.75em;height:.75em;border-radius:.2em;flex:none}
+#board .nm2{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:6em}
+#board .tm2{margin-left:auto;font-size:.85em;color:#d8f0c8;padding-left:.3em}
+#raceRes{display:flex;flex-direction:column;gap:.25em;margin-top:.3em}
+#raceRes .row{display:flex;align-items:center;gap:.5em;background:#fffaf0;border:.1em solid #dcc69a;border-radius:.45em;padding:.3em .6em;font-size:.9em}
+#raceRes .row.me{background:#ffe7a8;font-weight:700;border-color:#c98a3c}
+#raceRes .pos{font-weight:900;color:#b5482a;width:1.2em;text-align:center}
+#raceRes .sw{width:.8em;height:.8em;border-radius:.2em;flex:none}
+#raceRes .tm2{margin-left:auto;color:#6a5a40;font-size:.9em}
+#board .ttl{font-size:.8em;color:#fff5e0;text-shadow:0 1px 2px #000;padding-left:.2em}
+/* 取得史料卡的大卡片 */
+#pop{position:absolute;left:50%;top:30%;width:13em;transform:translate(-50%,-50%) scale(.4);opacity:0;pointer-events:none;
+  background:linear-gradient(#fffaf0,#f3dfa6);border:.25em solid #8b5a2b;border-radius:.8em;padding:.8em;text-align:center;
+  box-shadow:0 0 0 .3em rgba(255,215,112,.6),0 .5em 1.5em rgba(0,0,0,.45)}
+#pop .t{font-size:.8em;color:#b5482a;font-weight:700;letter-spacing:.1em}
+#pop .n{font-size:1.6em;font-weight:900;color:#6a3a10;margin:.15em 0}
+#pop .e{font-size:.8em;color:#8b6a40}
+#pop .x{font-size:.9em;color:#c62f22;font-weight:700;margin-top:.3em}
+#pop.go{animation:popcard 1.8s ease-out forwards}
+@keyframes popcard{0%{opacity:0;transform:translate(-50%,-50%) scale(.4) rotate(-8deg)}
+  15%{opacity:1;transform:translate(-50%,-50%) scale(1.12) rotate(2deg)}
+  25%{transform:translate(-50%,-50%) scale(1) rotate(0)}
+  75%{opacity:1;transform:translate(-50%,-50%) scale(1)}
+  100%{opacity:0;transform:translate(120%,-260%) scale(.3)}}
+#pad{position:absolute;left:0;right:0;bottom:0;display:none;justify-content:space-between;padding:.8em;pointer-events:none}
+#pad .grp{display:flex;gap:.6em;pointer-events:auto}
+#pad button{width:3.8em;height:3.8em;border-radius:50%;border:.15em solid rgba(255,255,255,.6);background:rgba(30,22,14,.45);
+  color:#fff;font-size:1.05em;font-weight:700;font-family:inherit;touch-action:none}
+#pad button.on{background:rgba(181,72,42,.8)}
+#pad .grp.mid{position:absolute;left:50%;bottom:.8em;transform:translateX(-50%)}
+#pad button.item{width:4.2em;height:4.2em;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.05em;background:rgba(122,59,18,.75);border-color:#ffd770}
+#pad button.item span{font-size:1.5em;line-height:1}
+#pad button.item small{font-size:.62em;color:#ffe7a8}
+#pad button.item{position:relative}
+#itemNext{position:absolute;right:-.5em;top:-.4em;width:1.9em;height:1.9em;border-radius:50%;background:#fff3cf;border:.12em solid #8b5a2b;display:none;align-items:center;justify-content:center;font-style:normal;font-size:.8em}
+#pad button.item:disabled{opacity:.45;border-color:rgba(255,255,255,.5)}
+#pad button.item.ready{animation:itempulse 1s infinite}
+@keyframes itempulse{50%{box-shadow:0 0 0 .3em rgba(255,215,112,.6)}}
+</style>
+</head>
+<body>
+<div id="wrap"><div id="stage">
+  <canvas id="cv"></canvas>
+  <div id="hud">
+    <span>⏱ <b id="tm">0.0</b></span>
+    <span id="lives">❤️❤️❤️</span>
+    <span>📦 <b id="cg">0</b></span>
+    <span>📜 <b id="cd">0/6</b></span>
+    <span>🏁 <b id="pl">1/4</b></span>
+    <span class="siltwrap">淤積 <span class="silt"><i id="sb"></i></span></span>
+    <button id="muteBtn" class="mute">🔊</button>
+  </div>
+  <div id="toast"></div>
+  <div id="tideTag"></div>
+  <div id="board"></div>
+  <div id="count"></div>
+  <div id="talk"><span class="pause">⏸ 時間暫停中</span><div class="av" id="talkAv"></div><div class="bd"><div class="cardline" id="talkCard"></div><span class="nm" id="talkNm"></span><div class="tx" id="talkTx"></div><div class="nx" id="talkNx">繼續 ▶</div></div></div>
+  <div id="pop"><div class="t">取得史料卡</div><div class="n" id="popN"></div><div class="e" id="popE"></div><div class="x" id="popX"></div></div>
+  <div id="pad">
+    <div class="grp"><button data-k="left">◀</button><button data-k="right">▶</button></div>
+    <div class="grp mid"><button id="itemBtn" class="item" disabled><span id="itemIc">—</span><small>道具</small><i id="itemNext"></i></button></div>
+    <div class="grp"><button data-k="down">減速</button><button data-k="up">划槳</button></div>
+  </div>
+
+  <div class="panel on" id="startP"><div class="box">
+    <h1>淡水河帆船賽</h1>
+    <h2 id="subTitle">清末篇・大嵙崁 → 淡水</h2>
+    <div class="optrow"><span class="ol">模式</span><div class="chips" id="modeChips">
+      <button class="chip" data-mode="race">商船競賽</button><button class="chip" data-mode="solo">獨自航行</button></div></div>
+    <div class="optrow"><span class="ol">難度</span><div class="chips" id="diffChips">
+      <button class="chip" data-diff="easy">簡單</button><button class="chip" data-diff="normal">普通</button><button class="chip" data-diff="hard">困難</button></div></div>
+    <div class="optrow"><span class="ol">航段</span><div class="chips" id="stageChips">
+      <button class="chip" data-stage="all">全程</button><button class="chip" data-stage="up">上游</button><button class="chip" data-stage="mid">中游</button><button class="chip" data-stage="low">下游</button></div></div>
+    <p class="stagedesc" id="stageDesc"></p>
+    <div class="namerow"><label for="nameIn">船長名字</label><input id="nameIn" maxlength="10" placeholder="輸入名字（最多 10 字）"></div>
+    <button class="btn" id="goBtn">開航</button>
+    <div class="row2 toggles"><button class="linkbtn" id="muteStart" style="font-size:.85em;color:#8b5a2b;text-decoration:none">🔊 音效：開</button><button class="linkbtn" id="voiceStart" style="font-size:.85em;color:#8b5a2b;text-decoration:none">🗣 語音：開</button></div>
+    <h3 id="rankStartTitle">排行榜</h3>
+    <div id="rankStart"></div>
+    <p class="note">史料卡查過出處，但還沒逐頁核對方志原文；說書人的台詞是為遊戲編寫的。排行榜只存在這台裝置的瀏覽器裡。<br>v1.0 公開版　© 2026 emmetyu　CC BY-NC-SA 4.0</p>
+  </div></div>
+
+  <div class="panel" id="rulesP"><div class="deck">
+    <div class="rcard" id="rcard"></div>
+    <div class="dots" id="dots"></div>
+    <div class="row2"><button class="btn sub" id="prevBtn">上一張</button><button class="btn" id="nextBtn">下一張</button></div>
+    <button class="linkbtn light" id="skipBtn">跳過說明，直接開航</button>
+  </div></div>
+
+  <div class="panel" id="resultP"><div class="box">
+    <h1 id="rTitle">抵達淡水！</h1>
+    <h2 id="finishText"></h2>
+    <div class="stats">
+      <div>名次<b id="rPlace">1</b></div>
+      <div>時間<b id="rTime">0</b>秒</div>
+      <div>剩餘生命<b id="rLives">0</b></div>
+      <div>貨物<b id="rCargo">0</b></div>
+      <div>史料卡<b id="rCards">0/6</b></div>
+      <div>分數<b id="rScore">0</b></div>
+    </div>
+    <p id="rLearn"></p>
+    <h3 id="raceResTitle">比賽結果</h3>
+    <div id="raceRes"></div>
+    <h3 id="rRankTitle">排行榜</h3>
+    <div id="rankResult"></div>
+    <h3>史料卡（點開來看）</h3>
+    <div class="cards" id="cardGrid"></div>
+    <div class="row2">
+      <button class="btn" id="againBtn">再玩一次</button>
+      <button class="btn sub" id="homeBtn">換人玩</button>
+    </div>
+    <button class="linkbtn" id="clearBtn">清除排行榜</button>
+  </div></div>
+
+  <div class="panel" id="cardP"><div class="box">
+    <h1 id="cName" style="font-size:1.4em"></h1>
+    <h2 id="cEra"></h2>
+    <p id="cText"></p>
+    <h3>從遊戲裡看到的</h3>
+    <p id="cLearn"></p>
+    <p class="note" id="cSrc"></p>
+    <button class="btn sub" id="cClose">關閉</button>
+  </div></div>
+</div></div>
+
+<script>
+'use strict';
+/* ========== 史料卡資料 ==========
+   2026-12 查過出處並改寫，來源連結見介紹網頁。多為網頁與二手資料，尚未逐頁核對方志原文。 */
+const CARDS = [
+  { name:'大嵙崁河港', era:'清末・大嵙崁（今大溪）',
+    text:'大嵙崁是淡水河系最上游的河港。清末山區的樟腦、茶葉和桃竹苗一帶的物產，在這裡裝船，順著大嵙崁溪運往艋舺、大稻埕，再從淡水出口。',
+    learn:'山區的物產要出海，靠的就是河運；河港常常是山和海之間的轉運站。', src:'主要參考：大溪區公所「大溪區簡介」；《梅鶴山莊》調查報告第二章。' },
+  { name:'樟腦', era:'清末・大嵙崁溪上游',
+    text:'大嵙崁溪上游山區有很多樟樹，清末樟腦是臺灣重要的出口品。光緒12年（1886）劉銘傳在大嵙崁設撫墾總局，隔年又設腦務總局，管理樟腦。官方為了開山和取得樟腦，派兵進入泰雅族的土地，泰雅族人起而抵抗，雙方爆發戰事。',
+    learn:'一項熱門商品可以帶動一個市鎮，也可能讓山裡的族群失去土地。', src:'主要參考：《梅鶴山莊》調查報告第二章；傅琪貽〈大嵙崁事件〉補充教材；《臺灣學研究》第10期論文；政大大嵙崁軍事行動研究報告。' },
+  { name:'三角湧祖師廟', era:'清代・三角湧（今三峽）',
+    text:'三峽舊稱三角湧，三峽河在這附近匯入大嵙崁溪。清水祖師廟相傳乾隆34年（1769）創建，是地方的信仰中心。1895年被日軍燒毀，後來重建。',
+    learn:'河流交會的地方，常常發展成聚落和市集。', src:'主要參考：教育雲「三角湧」地名說明；交通部觀光署「三峽清水祖師廟」。' },
+  { name:'鶯歌', era:'清代・鶯歌',
+    text:'鶯歌一帶有適合燒陶的黏土。據說嘉慶9年（1804）泉州磁灶人吳鞍先在附近的兔子坑（今桃園龜山）設窯，後來吳家遷到尖山埔，發展成有名的陶瓷產地。',
+    learn:'地方產業常常跟當地的自然資源有關。', src:'主要參考：鶯歌陶瓷博物館「鶯歌製陶200年」「硘味鶯歌城」。創窯的人名和年代各家說法不一。' },
+  { name:'新莊慈祐宮', era:'清代・新莊街',
+    text:'新莊老街上的媽祖廟，最晚在雍正年間就有了。乾隆年間新莊港最興盛，廟就正對著渡口。嘉慶、道光以後，河道淤淺，船隻漸漸改停艋舺，後來又移到大稻埕，但廟裡的香火還在。',
+    learn:'港口沒落了，廟宇還留著，成為我們追溯當年繁華的線索。', src:'主要參考：數位典藏聯合目錄「新莊慈祐宮」；張建隆〈淡水港史話〉；〈淡水河口區之水下地形〉（2001）。創建年代有1686、1729、1731等說法。' },
+  { name:'艋舺', era:'清代・淡水河東岸',
+    text:'「一府二鹿三艋舺」指的是清代臺灣的三大港市。新莊港因河道淤淺，船貨的重心漸漸移往對岸的艋舺。',
+    learn:'港口會因為淤積而「搬家」，城市的興衰常常跟著河道走。', src:'主要參考：《國定古蹟艋舺龍山寺保存計畫》；張建隆〈淡水港史話〉；〈淡水河口區之水下地形〉（2001）。' },
+  { name:'艋舺龍山寺', era:'清代・艋舺',
+    text:'乾隆3年（1738）由泉州三邑（晉江、南安、惠安）移民創建，乾隆5年落成，主祀觀世音菩薩。除了信仰，也是當時地方上議事、調解紛爭的場所。',
+    learn:'移民常把家鄉的信仰帶過來，寺廟也常兼做地方的公共空間。', src:'主要參考：《國定古蹟艋舺龍山寺保存計畫》；內政部「臺灣宗教文化地圖」；龍山寺大事年表。' },
+  { name:'大稻埕', era:'清末・淡水河東岸',
+    text:'艋舺後來也遇到河道淤淺的問題。淡水開港以後，1868年洋商杜德在大稻埕設廠精製茶葉，隔年賣到紐約，洋行也陸續來到這裡。',
+    learn:'開港把北臺灣接上國際貿易，新的商業街區也跟著出現。', src:'主要參考：臺北市政府大稻埕專文；《工藝季刊》大稻埕茶產業文章；關鍵評論網艋舺與大稻埕專文。' },
+  { name:'關渡', era:'清代・河口地帶',
+    text:'淡水河和基隆河在這一帶交會，河道在此收窄。關渡宮舊稱靈山廟，康熙年間就已經出現在方志裡，是北臺灣很早的媽祖廟。',
+    learn:'河流交會、河道收窄的地方，常常是渡口和信仰據點。', src:'主要參考：張建隆〈淡水港史話〉引《諸羅縣志》；交通部觀光署「關渡宮」；《裨海紀遊》（轉引）。創建年代有1661、約1712等說法。' },
+  { name:'八里坌', era:'清代・淡水河口南岸',
+    text:'位在淡水河口南岸，乾隆末年官方開放它和福建五虎門對渡。但港口容易淤積，到了嘉慶年間，船隻已多改停對岸的滬尾（今淡水）。',
+    learn:'連河口的港口也會淤積——淡水河沿岸好幾個港口，都在跟泥沙賽跑。', src:'主要參考：張建隆〈淡水港史話〉引《欽定平定臺灣紀略》；《工藝季刊》。開港年份有1788、1792兩種說法。' }
+];
+/* 說書人：每張史料卡一位，拿到卡時出來講古（台詞為遊戲編寫） */
+const NPCS = [
+  { who:'貨運行頭家', look:'merchant',   // 大嵙崁河港
+    lines:['少年仔，要出發啦？船上載的是山裡來的茶葉和樟腦。',
+           '順著大嵙崁溪一路下去，到艋舺、大稻埕交貨，再從淡水運到外國去。'] },
+  { who:'腦丁', look:'fisher',           // 樟腦
+    lines:['我是腦丁，在山裡煮樟腦的。樟樹砍了一棵又一棵，腦寮越蓋越深入山裡。',
+           '這山裡本來是泰雅族的土地，官府派兵開山、設隘勇，他們當然要守住自己的家。'] },
+  { who:'廟公', look:'boatman',          // 三角湧祖師廟
+    lines:['這裡是三角湧，幾條溪在附近會合，所以人來人往。',
+           '祖師廟拜的是清水祖師，是從福建安溪來的移民帶來的信仰。'] },
+  { who:'陶匠', look:'tea',              // 鶯歌
+    lines:['這裡的土適合做陶，我們燒的是水缸、碗盤這些日常用品。',
+           '河上船來船往，陶器也靠船運出去賣。'] },
+  { who:'老船夫', look:'boatman',        // 新莊慈祐宮
+    lines:['少年仔，聽老一輩說，乾隆年間新莊港船隻來來去去，熱鬧得很。',
+           '現在河底的沙太厚，大船都開不進來囉。你可要趁早趕路啊！'] },
+  { who:'郊商頭家', look:'merchant',     // 艋舺
+    lines:['我們艋舺的生意人組成「郊」，專做兩岸的買賣。',
+           '咸豐年間的「頂下郊拚」打得很兇，輸的那一方退到大稻埕，結果在那裡另外發展起來。'] },
+  { who:'廟公', look:'boatman',          // 艋舺龍山寺
+    lines:['龍山寺是從泉州來的移民一起出錢蓋的，拜的是觀音菩薩。',
+           '以前庄內有什麼大小事，大家也常常聚在廟裡商量。'] },
+  { who:'茶行掌櫃', look:'tea',          // 大稻埕
+    lines:['開港以後，洋行來大稻埕買茶，臺灣的烏龍茶一路賣到海外去。',
+           '整條河岸都是焙茶的香味，揀茶的女工天天忙不完。'] },
+  { who:'渡船頭阿婆', look:'granny',     // 關渡
+    lines:['關渡這裡河道比較窄，船都要從這裡過。',
+           '來來去去的船家，都會來關渡宮拜媽祖，求一路平安。'] },
+  { who:'河口漁夫', look:'fisher',       // 八里坌
+    lines:['淡水河會受到潮汐影響，以前的船家都要算好潮水才進出。',
+           '八里坌以前也是港口，後來淤淺了，船都改去對岸的淡水。終點就在前面了！'] }
+];
+
+/* ========== 航段（關卡） ========== */
+const WL = 21000;   // 全程長度
+const STAGES = {
+  all: { name:'全程', d0:0,     d1:21000, from:'大嵙崁', to:'淡水', mins:'約 2～3 分鐘' },
+  up:  { name:'上游', d0:0,     d1:7000,  from:'大嵙崁', to:'鶯歌', mins:'約 40 秒' },
+  mid: { name:'中游', d0:7000,  d1:14000, from:'鶯歌',   to:'艋舺', mins:'約 50 秒' },
+  low: { name:'下游', d0:14000, d1:21000, from:'艋舺',   to:'淡水', mins:'約 1 分鐘' }
+};
+const FINISH_TEXTS = {
+  up:  '山裡的茶葉、樟腦，就是這樣從大嵙崁順流而下。',
+  mid: '你經過了已經沒落的新莊港——淡水河的港口，一路往下游搬家。',
+  low: '清末開港通商後，淡水成為北臺灣對外貿易的門戶。',
+  all: '從大嵙崁到淡水，你走完了清末北臺灣很重要的一條貨運水路。'
+};
+const MODES = { race:'商船競賽', solo:'獨自航行' };
+let mode = 'race', stageId = 'all', ST = STAGES.all;
+
+/* ========== 遊戲參數（要調難度改這裡） ========== */
+const LW = 480, LH = 800;     // 邏輯畫面大小
+const FLOW = 45;              // 一般河段流速
+let FLOW_RAPID = 115;       // 急流流速
+let FLOW_TIDE = -40;        // 漲潮時（負數＝水往回推）
+const R = 22;                 // 船的碰撞半徑
+const BOAT_SCALE = 2.0;       // 船的大小
+let LIVES = 3;              // 起始生命數
+let MAX_LIVES = 5;          // 生命上限
+const CHARM_BONUS = 200;      // 命滿時吃平安符的加分
+let SILT_RATE = 0.0055;       // 每秒淤積量（開局時依航段長度重算）
+let SILT_MAX = 0.5;         // 最大淤積
+let INVULN = 1.6;           // 被撞後無敵秒數
+const ITEM_SLOTS = 2;          // 最多可以存幾個道具
+const CARGO_SCORE = 300;      // 每箱貨物送達的分數
+const CARGO_MAX = 5;          // 最多載幾箱
+const CARGO_SLOW = 0.05;      // 每多一箱，最高速度少 5%
+const ITEMS = {
+  wind:  { icon:'🌬️', name:'順風', desc:'加速 4 秒' },
+  raft:  { icon:'🎋', name:'竹排', desc:'丟在身後擋對手' },
+  flag:  { icon:'🚩', name:'令旗', desc:'擋掉一次撞擊' },
+  gong:  { icon:'🔔', name:'銅鑼', desc:'前方對手嚇一跳減速' }
+};
+const RANK_PREFIX = 'tamsui-rank-v3-';
+const NAME_KEY = 'tamsui-qing-name';
+
+/* ========== 難度：一次調整一組參數 ========== */
+const DIFFS = {
+  easy:   { name:'簡單', lives:5, maxLives:6, siltSpeed:150, siltMax:0.35, gap:270, charmEvery:3, rapid:90,  tide:-20, tideOn:4, rival:0.85, catchup:0.08, invuln:2.2 },
+  normal: { name:'普通', lives:3, maxLives:5, siltSpeed:100, siltMax:0.5,  gap:225, charmEvery:5, rapid:115, tide:-40, tideOn:6, rival:1.0,  catchup:0.22, invuln:1.6 },
+  hard:   { name:'困難', lives:2, maxLives:4, siltSpeed:70,  siltMax:0.6,  gap:180, charmEvery:9, rapid:140, tide:-60, tideOn:8, rival:1.12, catchup:0.30, invuln:1.2 }
+};
+let diff = 'normal', DF = DIFFS.normal;
+
+/* 水流：上游急流與落差、下游潮汐 */
+const RAPIDS = [[600,1150],[2000,2900],[3900,4900],[5900,6700]];
+const DROPS = [1150, 2900, 4900];
+const TIDE = { d0:15200, d1:WL + 200, period:18, on:6 };   // 每 18 秒漲潮 6 秒
+
+const CPS = [
+  { d:1300,  off:-0.45, card:0, bld:'shop',   sign:'貨' },              // 大嵙崁河港
+  { d:3400,  off: 0.45, card:1, bld:'port',   sign:'腦' },              // 樟腦
+  { d:5600,  off:-0.45, card:2, bld:'temple', sign:'祖師廟' },          // 三角湧
+  { d:8000,  off: 0.45, card:3, bld:'kiln' },                           // 鶯歌
+  { d:10200, off:-0.45, card:4, bld:'mazu',   sign:'慈祐宮', temple:true },   // 新莊
+  { d:12600, off: 0.45, card:5, bld:'shop',   sign:'郊' },              // 艋舺
+  { d:14900, off: 0.40, card:6, bld:'temple', sign:'龍山寺' },          // 龍山寺
+  { d:16600, off: 0.45, card:7, bld:'tea' },                            // 大稻埕
+  { d:18400, off: 0.40, card:8, bld:'mazu',   sign:'關渡宮', temple:true },   // 關渡
+  { d:20000, off:-0.45, card:9, bld:'port' }                            // 八里坌
+];
+const TOWNS = [
+  { d:170,    side:-1, name:'大嵙崁', b:true },
+  { d:1300,   side:-1, name:'大嵙崁老街', b:true },
+  { d:3400,   side: 1, name:'樟腦倉', b:true },
+  { d:5600,   side:-1, name:'三角湧', b:true },
+  { d:7170,   side:-1, name:'鶯歌渡頭', b:true },
+  { d:8000,   side: 1, name:'鶯歌陶窯', b:true },
+  { d:10200,  side:-1, name:'新莊慈祐宮', b:true },
+  { d:12600,  side: 1, name:'艋舺', b:true },
+  { d:14170,  side:-1, name:'艋舺渡頭', b:true },
+  { d:14900,  side: 1, name:'龍山寺', b:true },
+  { d:16600,  side: 1, name:'大稻埕', b:true },
+  { d:18400,  side: 1, name:'關渡宮', b:true },
+  { d:20000,  side:-1, name:'八里坌', b:true },
+  { d:WL+80,  side: 1, name:'淡水紅毛城', b:true }
+];
+
+function rnd(i){ const x = Math.sin(i*127.1+311.7)*43758.5453; return x-Math.floor(x); }
+function clamp(v,a,b){ return v<a?a:v>b?b:v; }
+
+/* 碼頭和起點旁邊，河岸往內彎，多留一塊陸地放建築 */
+const SCENES = [
+  { d:170,   side:-1, type:'gate', text:'大嵙崁' },
+  { d:7170,  side:-1, type:'gate', text:'鶯歌' },
+  { d:14170, side:-1, type:'gate', text:'艋舺' },
+  { d:WL+80, side: 1, type:'fort' }
+];
+const BENDS = CPS.map(c => ({ d:c.d, side:Math.sign(c.off), k:1 })).concat(SCENES.map(sc => ({ d:sc.d, side:sc.side, k:1 })));
+function bend(d){
+  let sh = 0, nar = 0;
+  for (const B of BENDS){
+    const z = (d - B.d)/260; if (z > 3 || z < -3) continue;
+    const g = Math.exp(-z*z)*B.k; sh -= B.side*45*g; nar += 50*g;
+  }
+  return [sh, nar];
+}
+function upNarrow(d){ return 22*(1 - clamp((d - 6000)/2500, 0, 1)); }   // 上游山區河道比較窄
+function cx(d){ return 240 + 45*Math.sin(d/700) + 18*Math.sin(d/260+1.3) + bend(d)[0]; }
+function baseHalf(d){ return 160 + 15*Math.sin(d/500+2) - bend(d)[1] - upNarrow(d); }
+function bldX(d, side){ return clamp(cx(d) + side*(baseHalf(d) + 48), 50, LW - 50); }
+function siltK(d){ return 0.75 + 0.25*Math.sin(d/900); }
+let silt = 0;
+function half(d){ return baseHalf(d)*(1 - silt*siltK(d)); }
+
+function inRapid(d){ return RAPIDS.some(z => d >= z[0] && d <= z[1]); }
+function inTideZone(d){ return d >= TIDE.d0 && d <= TIDE.d1; }
+function tidePhase(){ return T % TIDE.period; }
+function tideOn(d){ return inTideZone(d) && tidePhase() < TIDE.on; }
+function flowAt(d){ return inRapid(d) ? FLOW_RAPID : tideOn(d) ? FLOW_TIDE : FLOW; }
+function driftAt(d){ return inRapid(d) ? Math.sin(T*2.3 + d/120)*50 : 0; }   // 急流會把船往左右推
+
+/* 障礙物：上游是岩石，中下游是沙洲（會長大）與漂流木（左右漂） */
+const SANDS = [], LOGS = [], CHARMS = [], BOXES = [], CARGOS = [];
+const AVOID = CPS.map(c => [c.d, 200]).concat(SCENES.map(s => [s.d - 60, 320]), DROPS.map(d => [d, 170]), [[7000, 260], [14000, 260]]);
+function clearSpot(d){
+  return !AVOID.some(a => Math.abs(a[0] - d) < a[1]) && !SANDS.some(o => Math.abs(o.d - d) < 90) && !LOGS.some(o => Math.abs(o.d - d) < 90) && !CHARMS.some(o => Math.abs(o.d - d) < 70);
+}
+let worldKey = '';
+function genWorld(){   // 依難度重新產生障礙物、平安符、道具箱、貨物（同一難度每次都一樣）
+  if (worldKey === diff) return;
+  worldKey = diff;
+  SANDS.length = 0; LOGS.length = 0; CHARMS.length = 0; BOXES.length = 0; CARGOS.length = 0;
+for (let d = 520, i = 0; d < WL - 450; i++){
+  const seg = d < 7000 ? 0 : d < 14000 ? 1 : 2;
+  const prog = (d % 7000)/7000;
+  if (!AVOID.some(a => Math.abs(a[0] - d) < a[1])){
+    if (i % DF.charmEvery === 1){
+      CHARMS.push({ d, off:(rnd(i*17+5)*2-1)*0.5 });
+    } else if (rnd(i*11+4) < (seg === 0 ? 0.15 : 0.28 + seg*0.06 + prog*0.1)){
+      LOGS.push({ d, ph: rnd(i*3+9)*6.28, w: 0.7 + rnd(i*5+3)*0.8, hl: 26 + rnd(i*2+1)*8 });
+    } else {
+      SANDS.push({ d, off:(rnd(i*7+1)*2-1)*0.6, r0:14 + rnd(i*5+2)*(seg === 0 ? 8 : 10), rock: seg === 0 });
+    }
+  }
+  d += DF.gap - 70*prog - seg*8 + rnd(i*3)*110;
+}
+/* 道具木箱（約每 800）與貨物（約每 650），放在障礙物之間的空檔 */
+for (let d = 900, i = 0; d < WL - 400; d += 700 + rnd(i*5 + 1)*200, i++){
+  for (let k = 0; k < 6 && !clearSpot(d); k++) d += 40;
+  if (clearSpot(d)) BOXES.push({ d, off:(rnd(i*13+7)*2-1)*0.55 });
+}
+for (let d = 600, i = 0; d < WL - 400; d += 560 + rnd(i*7 + 2)*180, i++){
+  for (let k = 0; k < 6 && (!clearSpot(d) || BOXES.some(o => Math.abs(o.d - d) < 80)); k++) d += 40;
+  if (clearSpot(d) && !BOXES.some(o => Math.abs(o.d - d) < 80)) CARGOS.push({ d, off:(rnd(i*19+3)*2-1)*0.55, kind: d < 7000 ? 'camphor' : 'tea' });
+}
+}
+function sandGeom(s){
+  const c = cx(s.d), h = half(s.d);
+  const x = c + s.off*h;
+  let r = s.rock ? s.r0 : s.r0 + silt*14;
+  r = Math.max(8, Math.min(r, h*(1+Math.abs(s.off)) - 2.8*R));  // 保證另一側留得下通道
+  return { x, r };
+}
+function logGeom(lg, T){
+  const c = cx(lg.d), h = half(lg.d);
+  const x = c + Math.sin(T*lg.w + lg.ph)*0.6*h;
+  const ang = 0.35*Math.sin(T*lg.w*0.7 + lg.ph);
+  return { x, ang };
+}
+function boxX(o){ return cx(o.d) + o.off*half(o.d); }
+function charmX(ch){ return cx(ch.d) + ch.off*half(ch.d) + Math.sin(T*1.5 + ch.d)*10; }
+function cpX(c){ return cx(c.d) + c.off*half(c.d); }
+function inStage(d){ return d >= ST.d0 && d <= ST.d1; }
+function stageCPs(){ return CPS.map((c, i) => i).filter(i => inStage(CPS[i].d)); }
+function segDist(px, py, ax, ay, bx, by){
+  const vx = bx-ax, vy = by-ay, wx = px-ax, wy = py-ay;
+  const tt = clamp((wx*vx + wy*vy)/(vx*vx + vy*vy), 0, 1);
+  const qx = ax + vx*tt, qy = ay + vy*tt;
+  return { dist: Math.hypot(px-qx, py-qy), qx, qy };
+}
+
+/* ========== 畫面縮放 ========== */
+const stage = document.getElementById('stage');
+const cv = document.getElementById('cv');
+const ctx = cv.getContext('2d');
+/* 螢幕比較寬時自動切成橫式：整個世界轉 90 度，河道改成由左往右 */
+let LAND = false, SW = LW, SH = LH, lastVW = 0, lastVH = 0;
+function resize(){
+  const wasLand = LAND;
+  LAND = false;   // 固定直式版面（橫拿或寬螢幕時，直式畫面置中顯示）
+  SW = LAND ? LH : LW; SH = LAND ? LW : LH;
+  const vw = document.documentElement.clientWidth || innerWidth;
+  const vh = Math.min(innerHeight, document.documentElement.clientHeight || innerHeight);
+  lastVW = vw; lastVH = vh;
+  const s = Math.min(vw/SW, vh/SH);
+  stage.style.width = SW*s + 'px';
+  stage.style.height = SH*s + 'px';
+  stage.style.fontSize = (16*s) + 'px';
+  stage.classList.toggle('land', LAND);
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  cv.width = Math.round(SW*s*dpr);
+  cv.height = Math.round(SH*s*dpr);
+  const pb = document.querySelectorAll('#pad button');
+  if (pb.length){ pb[0].textContent = LAND ? '▲' : '◀'; pb[1].textContent = LAND ? '▼' : '▶'; }
+  if (wasLand !== LAND){
+    try { releaseKeys(); if (state === 'rules') renderRule(); } catch(e){}  // 初次載入時變數還沒建立，略過
+  }
+}
+addEventListener('resize', resize);
+/* 手機瀏覽器剛開檔時螢幕尺寸常常還沒穩定，多監聽幾種事件，並定時檢查尺寸有沒有變 */
+addEventListener('orientationchange', () => setTimeout(resize, 300));
+addEventListener('load', resize);
+addEventListener('pageshow', resize);
+if (window.visualViewport) visualViewport.addEventListener('resize', resize);
+setInterval(() => {
+  const vw = document.documentElement.clientWidth || innerWidth;
+  const vh = Math.min(innerHeight, document.documentElement.clientHeight || innerHeight);
+  if (Math.abs(vw - lastVW) > 2 || Math.abs(vh - lastVH) > 2) resize();
+}, 500);
+setTimeout(resize, 300); setTimeout(resize, 1000);
+resize();
+
+/* ========== 輸入 ========== */
+const keys = { left:false, right:false, up:false, down:false };
+const KMAP_P = { ArrowLeft:'left', ArrowRight:'right', ArrowUp:'up', ArrowDown:'down' };
+const KMAP_L = { ArrowUp:'left', ArrowDown:'right', ArrowRight:'up', ArrowLeft:'down' };  // 橫式：↑↓ 轉向、→ 划槳、← 減速
+const KMAP = new Proxy({}, { get: (_, k) => (LAND ? KMAP_L : KMAP_P)[k] });
+addEventListener('keydown', e => {
+  if (e.target.tagName === 'INPUT'){ if (e.key === 'Enter') showRules(); return; }
+  if (state === 'talk'){
+    if ((e.key === 'Enter' || e.key === ' ') && !e.repeat){ e.preventDefault(); advanceTalk(); }
+    if (KMAP[e.key]) e.preventDefault();
+    return;
+  }
+  if (state === 'rules'){
+    if (e.key === 'ArrowRight' || e.key === 'Enter' || e.key === ' '){ e.preventDefault(); flipTo(ruleIdx + 1); }
+    else if (e.key === 'ArrowLeft'){ e.preventDefault(); flipTo(ruleIdx - 1); }
+    return;
+  }
+  if ((e.key === ' ' || e.key === 'Shift' || e.key === 'z' || e.key === 'Z') && state === 'play'){ e.preventDefault(); if (!e.repeat) useItem(); return; }
+  if (KMAP[e.key]){ keys[KMAP[e.key]] = true; e.preventDefault(); }
+});
+addEventListener('keyup', e => { if (KMAP[e.key]){ keys[KMAP[e.key]] = false; e.preventDefault(); } });
+document.querySelectorAll('#pad button').forEach(btn => {
+  const k = btn.dataset.k;
+  const on  = e => { e.preventDefault(); keys[k] = true;  btn.classList.add('on'); };
+  const off = e => { e.preventDefault(); keys[k] = false; btn.classList.remove('on'); };
+  btn.addEventListener('pointerdown', on);
+  btn.addEventListener('pointerup', off);
+  btn.addEventListener('pointerleave', off);
+  btn.addEventListener('pointercancel', off);
+});
+resize();
+function releaseKeys(){
+  Object.keys(keys).forEach(k => keys[k] = false);
+  document.querySelectorAll('#pad button').forEach(x => x.classList.remove('on'));
+}
+
+/* ========== 排行榜 ========== */
+function applyDiff(){
+  DF = DIFFS[diff];
+  LIVES = DF.lives; MAX_LIVES = DF.maxLives; SILT_MAX = DF.siltMax; INVULN = DF.invuln;
+  FLOW_RAPID = DF.rapid; FLOW_TIDE = DF.tide; TIDE.on = DF.tideOn;
+  genWorld();
+}
+function rankKey(){ return RANK_PREFIX + mode + '-' + stageId + (diff === 'normal' ? '' : '-' + diff); }
+function rankLabel(){ return MODES[mode] + '・' + ST.name + '・' + DF.name; }
+function loadRank(){ try { return JSON.parse(localStorage.getItem(rankKey()) || '[]'); } catch(e){ return []; } }
+function saveRank(list){ try { localStorage.setItem(rankKey(), JSON.stringify(list)); } catch(e){} }
+function renderRank(el, list, meTs, max){
+  el.innerHTML = '';
+  if (!list.length){ const p = document.createElement('div'); p.className = 'empty'; p.textContent = '還沒有紀錄，來當第一名！'; el.appendChild(p); return; }
+  const tb = document.createElement('table'); tb.className = 'rank';
+  const head = tb.insertRow();
+  ['名次','船長','分數','結果'].forEach((h,i) => { const th = document.createElement('th'); th.textContent = h; if (i===2) th.style.textAlign='right'; head.appendChild(th); });
+  let shown = list.slice(0, max);
+  const meIdx = list.findIndex(r => r.ts === meTs);
+  if (meIdx >= max) shown = shown.concat([list[meIdx]]);
+  shown.forEach(r => {
+    const tr = tb.insertRow();
+    if (r.ts === meTs) tr.className = 'me';
+    const rankNo = list.indexOf(r) + 1;
+    const medal = rankNo === 1 ? '🥇' : rankNo === 2 ? '🥈' : rankNo === 3 ? '🥉' : rankNo;
+    [medal, r.name, r.score, r.done ? ((r.place ? '第' + r.place + '名・' : '') + r.time + '秒') : '翻船'].forEach((v,i) => {
+      const td = tr.insertCell(); td.textContent = v; if (i===2) td.className = 'n';
+    });
+  });
+  el.appendChild(tb);
+}
+
+
+const $ = id => document.getElementById(id);
+/* ========== 音樂與音效（Web Audio 即時合成，不需要音檔，離線可用） ========== */
+const Sound = (() => {
+  let ac = null, master, musicGain, sfxGain, noiseBuf, timer = null, step = 0, nextT = 0, musicOn = false, muted = false;
+  try { muted = localStorage.getItem('tamsui-mute') === '1'; } catch(e){}
+  const BPM = 100, STEP = 60/BPM/2;                     // 八分音符
+  const N = m => 440*Math.pow(2, (m-69)/12);
+  // 五聲音階旋律（G 宮調），0 = 休止
+  const MEL = [74,0,76,74,71,0,69,0, 67,0,69,71,74,0,0,0, 76,0,79,76,74,0,71,0, 69,0,71,69,67,0,0,0,
+               71,0,74,71,69,0,67,0, 64,0,67,69,71,0,0,0, 74,0,76,79,76,0,74,0, 71,0,69,71,67,0,0,0];
+  const BASS = [43,40,48,50, 40,36,43,38];
+  function init(){
+    try {
+      if (ac){ if (ac.state === 'suspended') ac.resume(); return; }
+      const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return;
+      ac = new AC();
+      master = ac.createGain(); master.gain.value = muted ? 0 : 0.8; master.connect(ac.destination);
+      musicGain = ac.createGain(); musicGain.gain.value = 0.32; musicGain.connect(master);
+      sfxGain = ac.createGain(); sfxGain.gain.value = 0.9; sfxGain.connect(master);
+      noiseBuf = ac.createBuffer(1, ac.sampleRate*0.6, ac.sampleRate);
+      const d = noiseBuf.getChannelData(0); for (let i=0; i<d.length; i++) d[i] = Math.random()*2-1;
+    } catch(e){ ac = null; }
+  }
+  function tone(f, t, dur, type, vol, dest, slideTo){
+    const o = ac.createOscillator(), g = ac.createGain();
+    o.type = type; o.frequency.setValueAtTime(f, t);
+    if (slideTo) o.frequency.exponentialRampToValueAtTime(slideTo, t + dur);
+    g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + 0.01); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    o.connect(g); g.connect(dest || sfxGain); o.start(t); o.stop(t + dur + 0.05);
+  }
+  function noise(t, dur, vol, freq, q){
+    const s = ac.createBufferSource(); s.buffer = noiseBuf;
+    const f = ac.createBiquadFilter(); f.type = 'bandpass'; f.frequency.value = freq; f.Q.value = q || 1;
+    const g = ac.createGain(); g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    s.connect(f); f.connect(g); g.connect(sfxGain); s.start(t); s.stop(t + dur + 0.05);
+  }
+  function schedule(){
+    if (!ac) return;
+    while (nextT < ac.currentTime + 0.3){
+      const i = step % MEL.length, bar = Math.floor(i/8);
+      if (MEL[i]){
+        tone(N(MEL[i]), nextT, STEP*1.9, 'triangle', 0.2, musicGain);       // 主旋律（像撥弦）
+        tone(N(MEL[i]+12), nextT, STEP*0.5, 'sine', 0.04, musicGain);
+      }
+      if (i % 4 === 0) tone(N(BASS[bar]), nextT, STEP*3.6, 'sine', 0.28, musicGain);   // 低音
+      if (i % 2 === 0) tone(i % 8 === 0 ? 900 : 1300, nextT, 0.05, 'sine', 0.05, musicGain);   // 木魚節拍
+      nextT += STEP; step++;
+    }
+  }
+  const FX = {
+    bank:  t => { tone(120, t, 0.25, 'sine', 0.5, null, 55); noise(t, 0.18, 0.35, 350, 0.8); },          // 擱淺：悶悶的咚
+    hit:   t => { noise(t, 0.4, 0.7, 900, 0.6); tone(180, t, 0.45, 'sawtooth', 0.22, null, 45); },      // 撞擊：碰撞聲
+    charm: t => { [79,83,86,91].forEach((m,k) => tone(N(m), t + k*0.07, 0.35, 'triangle', 0.25)); },   // 平安符：叮叮上行
+    card:  t => { tone(N(43), t, 1.4, 'sine', 0.4, null, N(41)); tone(N(55), t, 1.0, 'triangle', 0.15);   // 史料卡：鑼聲加閃亮
+                  [84,88,91,96].forEach((m,k) => tone(N(m), t + 0.15 + k*0.06, 0.4, 'sine', 0.15)); },
+    beep:  t => tone(880, t, 0.12, 'square', 0.12),
+    go:    t => { tone(1320, t, 0.4, 'square', 0.14); tone(1760, t, 0.4, 'sine', 0.08); },
+    tick:  t => tone(1000, t, 0.04, 'sine', 0.08),
+    finish:t => { [67,71,74,79].forEach((m,k) => tone(N(m), t + k*0.13, 0.5, 'triangle', 0.28));
+                  [67,71,74,79].forEach(m => tone(N(m), t + 0.6, 1.3, 'triangle', 0.12)); },
+    splash:t => { noise(t, 0.5, 0.6, 1800, 0.5); tone(300, t, 0.4, 'sine', 0.3, null, 90); },
+    horn:  t => { tone(N(45), t, 0.9, 'sawtooth', 0.12); tone(N(52), t, 0.9, 'triangle', 0.12); },
+    box:   t => { tone(N(72), t, 0.12, 'square', 0.1); tone(N(79), t + 0.08, 0.18, 'square', 0.1); },
+    wind:  t => { noise(t, 1.0, 0.35, 1200, 0.4); tone(400, t, 0.8, 'sine', 0.12, null, 900); },
+    thud:  t => { tone(160, t, 0.25, 'sine', 0.4, null, 70); noise(t, 0.15, 0.25, 500, 1); },
+    ding:  t => { tone(N(88), t, 0.5, 'sine', 0.25); tone(N(95), t + 0.05, 0.5, 'sine', 0.15); },
+    gong:  t => { tone(N(48), t, 1.6, 'sine', 0.5, null, N(46)); tone(N(60), t, 1.2, 'triangle', 0.2); noise(t, 0.3, 0.3, 2500, 1); },
+    over:  t => { [74,71,67,62].forEach((m,k) => tone(N(m), t + k*0.22, 0.45, 'sawtooth', 0.12)); }
+  };
+  return {
+    init,
+    play(name){ if (!ac || muted || !FX[name]) return; try { FX[name](ac.currentTime + 0.01); } catch(e){} },
+    startMusic(){ if (!ac || musicOn) return; musicOn = true; step = 0; nextT = ac.currentTime + 0.05; musicGain.gain.value = 0.32; timer = setInterval(schedule, 80); },
+    stopMusic(){ musicOn = false; clearInterval(timer); },
+    duck(on){ if (ac) musicGain.gain.setTargetAtTime(on ? 0.08 : 0.32, ac.currentTime, 0.15); },
+    toggle(){
+      muted = !muted;
+      try { localStorage.setItem('tamsui-mute', muted ? '1' : '0'); } catch(e){}
+      if (ac) master.gain.setTargetAtTime(muted ? 0 : 0.8, ac.currentTime, 0.05);
+      return muted;
+    },
+    get muted(){ return muted; }
+  };
+})();
+/* ========== 遊戲語音（瀏覽器內建語音合成，台灣華語，不需要網路） ========== */
+const Voice = (() => {
+  const synth = window.speechSynthesis;
+  const ok = !!(synth && window.SpeechSynthesisUtterance);
+  let on = true, voice = null, curPri = -1, unlocked = false;
+  try { on = localStorage.getItem('tamsui-voice') !== '0'; } catch(e){}
+  function pick(){
+    if (!ok) return;
+    const vs = synth.getVoices();
+    voice = vs.find(v => /zh[-_]TW/i.test(v.lang)) ||
+            vs.find(v => /Mei-?Jia|Taiwan|臺灣|台灣/i.test(v.name)) ||
+            vs.find(v => /^zh/i.test(v.lang)) || null;
+  }
+  if (ok){ pick(); if ('onvoiceschanged' in synth) synth.onvoiceschanged = pick; }
+  // 依角色調整聲音：老人低沉慢一點，阿婆高一點
+  const LOOKS = { boatman:{ pitch:0.75, rate:0.92 }, granny:{ pitch:1.3, rate:0.95 }, merchant:{ pitch:0.95, rate:1.0 },
+                  tea:{ pitch:1.05, rate:1.0 }, fisher:{ pitch:0.85, rate:0.97 } };
+  function say(text, opt){
+    opt = opt || {};
+    if (!ok || !on || !text) return;
+    const pri = opt.pri == null ? 1 : opt.pri;
+    if (synth.speaking && pri < curPri) return;           // 不打斷更重要的語音（例如說書人）
+    synth.cancel();
+    const u = new SpeechSynthesisUtterance(text.replace(/[🌊⚠📜🏁🎋🚩🔔🌬️！]/gu, m => m === '！' ? '！' : ''));
+    if (voice){ u.voice = voice; u.lang = voice.lang; } else u.lang = 'zh-TW';
+    u.rate = opt.rate || 1.05; u.pitch = opt.pitch || 1; u.volume = 1;   // 語速、音高
+    curPri = pri;
+    u.onend = () => { curPri = -1; if (opt.onend) opt.onend(); };
+    synth.speak(u);
+  }
+  return {
+    ok,
+    get on(){ return on; },
+    unlock(){   // iPhone 要在點擊時先講一次才會出聲
+      if (!ok || unlocked) return; unlocked = true;
+      try { const u = new SpeechSynthesisUtterance(' '); u.volume = 0; synth.speak(u); } catch(e){}
+    },
+    say,
+    npc(text, look){ const v = LOOKS[look] || {}; say(text, { pri:2, pitch:v.pitch, rate:v.rate }); },
+    stop(){ if (ok){ synth.cancel(); curPri = -1; } },
+    toggle(){ on = !on; try { localStorage.setItem('tamsui-voice', on ? '1' : '0'); } catch(e){} if (!on) this.stop(); return on; }
+  };
+})();
+function refreshVoice(){
+  const el = $('voiceStart');
+  if (!Voice.ok){ el.textContent = '🗣 此裝置不支援語音'; el.disabled = true; return; }
+  el.textContent = Voice.on ? '🗣 語音：開' : '🤐 語音：關';
+}
+$('voiceStart').onclick = () => { Voice.unlock(); Voice.toggle(); refreshVoice(); if (Voice.on) Voice.say('語音開啟'); };
+function refreshMute(){ $('muteBtn').textContent = Sound.muted ? '🔇' : '🔊'; $('muteStart').textContent = Sound.muted ? '🔇 音效：關' : '🔊 音效：開'; }
+$('muteBtn').onclick = e => { e.stopPropagation(); Sound.init(); Sound.toggle(); refreshMute(); };
+$('muteStart').onclick = () => { Sound.init(); Sound.toggle(); refreshMute(); };
+
+/* ========== 規則小卡 ========== */
+const SVG = {
+  box:'<svg viewBox="0 0 120 80"><rect x="8" y="18" width="44" height="44" rx="4" fill="#9a6a3a" stroke="#5a3519" stroke-width="3"/><text x="30" y="50" font-size="28" font-weight="900" text-anchor="middle" fill="#ffd770" stroke="#5a2a08" stroke-width="1.5">?</text><rect x="66" y="30" width="40" height="32" rx="3" fill="#c8a46a" stroke="#6b4a2b" stroke-width="3"/><text x="86" y="53" font-size="18" font-weight="900" text-anchor="middle" fill="#6b2a10">腦</text></svg>',
+  flow:'<svg viewBox="0 0 120 90"><rect width="120" height="90" rx="8" fill="#4a86ae"/><g stroke="#fff" stroke-width="3" stroke-linecap="round" opacity=".85"><line x1="20" y1="70" x2="20" y2="40"/><line x1="45" y1="80" x2="45" y2="35"/><line x1="70" y1="65" x2="70" y2="30"/><line x1="95" y1="75" x2="95" y2="45"/></g><path d="M10 20 Q30 10 50 20 T90 20 T120 20" stroke="#e8f4ff" stroke-width="5" fill="none"/><text x="60" y="60" font-size="26" text-anchor="middle" fill="#fff">⇡</text></svg>',
+  boat:'<svg viewBox="0 0 60 80"><path d="M30 4 Q46 26 43 70 L17 70 Q14 26 30 4Z" fill="#6e3f22"/><path d="M30 13 Q41 30 39 64 L21 64 Q19 30 30 13Z" fill="#a8703f"/><rect x="8" y="34" width="44" height="13" fill="#c4572f"/><g stroke="#7d2b15" stroke-width="1.5"><line x1="16" y1="34" x2="16" y2="47"/><line x1="23" y1="34" x2="23" y2="47"/><line x1="30" y1="34" x2="30" y2="47"/><line x1="37" y1="34" x2="37" y2="47"/><line x1="44" y1="34" x2="44" y2="47"/></g></svg>',
+  card:'<svg viewBox="0 0 70 90"><circle cx="35" cy="45" r="34" fill="#ffd770" opacity=".35"/><rect x="15" y="12" width="40" height="56" rx="5" fill="#fbf1d3" stroke="#8b5a2b" stroke-width="3"/><g stroke="#c9a66b" stroke-width="3"><line x1="22" y1="24" x2="48" y2="24"/><line x1="22" y1="33" x2="48" y2="33"/><line x1="22" y1="42" x2="40" y2="42"/></g><rect x="38" y="50" width="11" height="11" fill="#c62f22"/></svg>',
+  sand:'<svg viewBox="0 0 80 90"><ellipse cx="40" cy="45" rx="30" ry="38" fill="#e4d19c" stroke="#c4a96a" stroke-width="3"/><circle cx="32" cy="38" r="8" fill="#8fae6a"/></svg>',
+  log:'<svg viewBox="0 0 100 40"><rect x="6" y="12" width="86" height="18" rx="9" fill="#6b4a2b"/><g stroke="#4a3019" stroke-width="2"><line x1="18" y1="18" x2="76" y2="18"/><line x1="26" y1="24" x2="84" y2="24"/></g><ellipse cx="90" cy="21" rx="4" ry="8" fill="#a07a4f"/><line x1="40" y1="13" x2="32" y2="2" stroke="#6b4a2b" stroke-width="4"/></svg>',
+  silt:'<svg viewBox="0 0 120 90"><rect width="120" height="90" fill="#93ab6c" rx="8"/><path d="M20 0 L100 0 L95 90 L25 90Z" fill="#dcc68f"/><path d="M42 0 L78 0 L74 90 L46 90Z" fill="#4a86ae"/><text x="60" y="52" font-size="22" text-anchor="middle" fill="#fff">⇣</text></svg>',
+  charm:'<svg viewBox="0 0 60 80"><circle cx="30" cy="44" r="28" fill="#ff5a3c" opacity=".25"/><line x1="30" y1="10" x2="30" y2="22" stroke="#ffd770" stroke-width="3"/><rect x="14" y="22" width="32" height="42" rx="6" fill="#c62f22" stroke="#ffd770" stroke-width="3"/><text x="30" y="51" font-size="20" font-weight="900" text-anchor="middle" fill="#ffd770">符</text></svg>',
+  temple:'<svg viewBox="0 0 80 80"><path d="M6 34 L40 12 L74 34Z" fill="#b5482a"/><rect x="14" y="34" width="52" height="34" fill="#f1d9a8" stroke="#8b5a2b" stroke-width="2"/><rect x="33" y="46" width="14" height="22" fill="#8b5a2b"/><text x="40" y="30" font-size="11" text-anchor="middle" fill="#ffd770">媽祖</text></svg>'
+};
+function npcSvg(look){
+  const pal = { boatman:['#5b6b7a','#d9b26a'], granny:['#8a4a6a','#cfc6b8'], merchant:['#7a3b12','#2b2118'], tea:['#4f7a3e','#2b2118'], fisher:['#3d6f8f','#d9b26a'] }[look] || ['#7a4a2a','#2b2118'];
+  const hat = (look === 'boatman' || look === 'fisher')
+    ? '<path d="M18 30 L40 14 L62 30Z" fill="' + pal[1] + '" stroke="#8b6a3a" stroke-width="1.5"/>'
+    : look === 'granny' ? '<path d="M24 26 Q40 10 56 26 Q52 20 40 20 Q28 20 24 26Z" fill="' + pal[1] + '"/><circle cx="40" cy="17" r="6" fill="' + pal[1] + '"/>'
+    : '<path d="M27 26 Q40 12 53 26Z" fill="' + pal[1] + '"/><circle cx="40" cy="15" r="2.5" fill="#c62f22"/>';
+  return '<svg viewBox="0 0 80 80"><rect width="80" height="80" fill="#e8d3a5"/><path d="M16 80 Q18 52 40 50 Q62 52 64 80Z" fill="' + pal[0] + '"/>' +
+    '<circle cx="40" cy="36" r="14" fill="#f2c79a"/><circle cx="35" cy="36" r="1.6" fill="#2b2118"/><circle cx="45" cy="36" r="1.6" fill="#2b2118"/>' +
+    '<path d="M35 42 Q40 45 45 42" stroke="#8b4a2a" stroke-width="1.5" fill="none"/>' + hat + '</svg>';
+}
+function boatSvg(sail){
+  return '<svg viewBox="0 0 60 80"><path d="M30 4 Q46 26 43 70 L17 70 Q14 26 30 4Z" fill="#6e3f22"/><path d="M30 13 Q41 30 39 64 L21 64 Q19 30 30 13Z" fill="#a8703f"/><rect x="8" y="34" width="44" height="13" fill="' + sail + '"/></svg>';
+}
+const RULES = [
+  { tag:'故事', ill:SVG.boat, title:'清末的大嵙崁',
+    html:'<p>清末，大嵙崁（今大溪）是淡水河最上游的河港。山裡的茶葉、樟腦在這裡裝船，一路順流運到淡水出口。</p><p>可是泥沙不斷往下沖，沿岸的港口一個接一個淤淺……</p>' },
+  { tag:'任務', ill:SVG.boat + SVG.card, title:'把貨運到下游',
+    html:'<p>全程從大嵙崁開到淡水，也可以只挑上游、中游或下游一段玩。</p><p>沿路的碼頭有<b>史料卡</b>發光漂浮，開過去就能拿到。</p>' },
+  { tag:'水流', ill:SVG.flow, title:'急流、落差和潮汐',
+    html:'<p><b>上游</b>有急流和岩石，水流很快、會把船往左右推，經過落差時船會往下衝。</p><p><b>下游</b>會漲潮，漲潮時水往回推，船會變慢。</p>' },
+  { tag:'對手', race:true, ill:boatSvg('#2f6fa8') + boatSvg('#3f8a4a') + boatSvg('#d9a441'), title:'跟商船一起比賽',
+    html:'<p>金順興號、福安號、萬利號三艘商船也要趕去淡水！撞到它們不會扣命，但會被推開。</p><p>名次越前面加分越多：第 1 名 +1000、第 2 名 +500、第 3 名 +200。</p>' },
+  { tag:'小心', ill:SVG.sand + SVG.log, title:'岩石、沙洲和漂流木',
+    html:'<p>撞到<b>岩石</b>、<b>沙洲</b>或<b>漂流木</b>會扣 1 條命。你一開始有 <b>{LIVES} 條命</b>，用完就翻船。</p><p>撞到岸邊不扣命，但船會擱淺減速。</p>' },
+  { tag:'注意', ill:SVG.silt, title:'河道會淤積',
+    html:'<p>時間拖越久，河道越窄、沙洲越大。</p><p>畫面右上角的<b>淤積條</b>會一直往上漲，動作要快！</p>' },
+  { tag:'遇見', ill:npcSvg('boatman'), title:'岸邊的說書人',
+    html:'<p>每拿到一張史料卡，當地的說書人就會出來講古。這時候船會停下來，<b>時間暫停</b>，淤積也不會增加。</p><p>聽完按「繼續」或點對話框就能再出發。</p>' },
+  { tag:'道具', ill:SVG.box, title:'道具和貨物',
+    html:'<p>撿到<b>「?」木箱</b>會得到道具，最多存 2 個，按畫面中間的<b>道具鈕</b>（或空白鍵）從先拿到的開始用：🌬️順風加速、🎋竹排擋後面的船、🚩令旗擋一次撞擊、🔔銅鑼嚇慢前面的船。</p><p>沿途的<b>樟腦箱、茶簍</b>可以載上船，到終點每箱 +300 分，但船會變重變慢；被撞會掉一箱。</p>' },
+  { tag:'補命', ill:SVG.charm + SVG.temple, title:'平安符和媽祖保庇',
+    html:'<p>吃到河上的紅色<b>平安符</b> +1 命。</p><p>拿到<b>新莊慈祐宮</b>、<b>關渡宮</b>這兩座媽祖廟的史料卡，也 +1 命。最多 {MAX} 條命。</p>' },
+  { tag:'操作', ill:'<div class="keys"><div><span>↑</span></div><div><span>←</span><span>↓</span><span>→</span></div></div>', title:'怎麼開船',
+    html:'<p>← → 轉向、↑ 划槳加速、↓ 減速。</p><p>手機平板用畫面下方的按鈕。準備好就出發吧！</p>',
+    landHtml:'<p>橫式畫面，船往右開：↑ ↓ 轉向、→ 划槳加速、← 減速。</p><p>手機平板用畫面下方的按鈕。準備好就出發吧！</p>' }
+];
+let ruleIdx = 0, ruleBusy = false;
+function activeRules(){ return RULES.filter(r => !r.race || mode === 'race'); }
+function renderRule(){
+  const RL = activeRules(), r = RL[ruleIdx];
+  const html = ((LAND && r.landHtml) ? r.landHtml : r.html).replace('{LIVES}', LIVES).replace('{MAX}', MAX_LIVES);
+  $('rcard').innerHTML = '<span class="pg">' + (ruleIdx+1) + ' / ' + RL.length + '</span>' +
+    '<div class="ill">' + r.ill + '</div><div class="txt"><span class="tag">' + r.tag + '</span><h3>' + r.title + '</h3>' + html +
+    '<div class="hint">點卡片或按「下一張」翻頁</div></div>';
+  $('dots').innerHTML = RL.map((_, i) => '<i class="' + (i === ruleIdx ? 'on' : '') + '"></i>').join('');
+  $('prevBtn').style.visibility = ruleIdx === 0 ? 'hidden' : 'visible';
+  $('nextBtn').textContent = ruleIdx === RL.length-1 ? '我準備好了！' : '下一張';
+}
+function flipTo(n){
+  if (ruleBusy || n < 0) return;
+  if (n >= activeRules().length){ startCountdown(); return; }
+  ruleBusy = true;
+  const c = $('rcard');
+  c.classList.add('out');
+  setTimeout(() => {
+    ruleIdx = n; renderRule();
+    c.classList.remove('out'); c.classList.add('inpre');
+    void c.offsetWidth;
+    c.classList.remove('inpre');
+    setTimeout(() => { ruleBusy = false; }, 200);
+  }, 200);
+}
+function applySelection(){
+  ST = STAGES[stageId];
+  applyDiff();
+  document.querySelectorAll('#diffChips .chip').forEach(c => c.classList.toggle('on', c.dataset.diff === diff));
+  document.querySelectorAll('#modeChips .chip').forEach(c => c.classList.toggle('on', c.dataset.mode === mode));
+  document.querySelectorAll('#stageChips .chip').forEach(c => c.classList.toggle('on', c.dataset.stage === stageId));
+  $('stageDesc').textContent = ST.from + ' → ' + ST.to + '・' + ST.mins + (mode === 'race' ? '・跟 3 艘商船比賽' : '・自己計時') + '・' + DF.lives + ' 條命';
+  $('subTitle').textContent = '清末篇・' + ST.from + ' → ' + ST.to;
+  $('rankStartTitle').textContent = '排行榜・' + rankLabel();
+  renderRank($('rankStart'), loadRank(), null, 5);
+  try { localStorage.setItem('tamsui-sel', JSON.stringify({ mode, stageId, diff })); } catch(e){}
+  if (state === 'start'){ reset(); cam = ST.d0 + 80; }
+}
+document.querySelectorAll('#diffChips .chip').forEach(c => c.onclick = () => { diff = c.dataset.diff; applySelection(); });
+document.querySelectorAll('#modeChips .chip').forEach(c => c.onclick = () => { mode = c.dataset.mode; applySelection(); });
+document.querySelectorAll('#stageChips .chip').forEach(c => c.onclick = () => { stageId = c.dataset.stage; applySelection(); });
+function showRules(){
+  Sound.init(); Voice.unlock();
+  try { localStorage.setItem(NAME_KEY, $('nameIn').value.trim()); } catch(e){}
+  $('nameIn').blur();
+  state = 'rules'; ruleIdx = 0; renderRule();
+  $('startP').classList.remove('on');
+  $('rulesP').classList.add('on');
+}
+$('nextBtn').onclick = () => flipTo(ruleIdx + 1);
+$('prevBtn').onclick = () => flipTo(ruleIdx - 1);
+let swiped = false;
+$('rcard').onclick = () => { if (swiped){ swiped = false; return; } flipTo(ruleIdx + 1); };
+$('skipBtn').onclick = startCountdown;
+let swipeX = null;
+$('rcard').addEventListener('pointerdown', e => { swipeX = e.clientX; });
+$('rcard').addEventListener('pointerup', e => {
+  if (swipeX === null) return;
+  const dx = e.clientX - swipeX; swipeX = null;
+  if (Math.abs(dx) > 40){ swiped = true; flipTo(ruleIdx + (dx < 0 ? 1 : -1)); }
+});
+
+/* ========== 電腦控制的對手商船 ========== */
+const RIVALS_DEF = [
+  { name:'金順興號', sail:'#2f6fa8', lane:-0.6, d0:80, base:165 },
+  { name:'福安號',   sail:'#3f8a4a', lane: 0.6, d0:80, base:175 },
+  { name:'萬利號',   sail:'#d9a441', lane: 0.3, d0:-40, base:185 }
+];
+const PLACE_BONUS = [1000, 500, 200, 0];   // 第 1～4 名加分
+let rivals = [], lastPlace = 1, placeCD = 0;
+function resetRivals(){
+  if (mode === 'solo'){ rivals = []; lastPlace = 1; placeCD = 0; return; }
+  rivals = RIVALS_DEF.map(r => ({ name:r.name, sail:r.sail, lane:r.lane, base:r.base,
+    x: cx(ST.d0 + r.d0) + r.lane*half(ST.d0 + r.d0), d:ST.d0 + r.d0, a:0, v:0, cd:0, done:false, ft:0, laneT:r.lane, laneTimer:1 + Math.random()*2 }));
+  lastPlace = 1; placeCD = 0;
+}
+function playerPlace(){ return 1 + rivals.filter(r => r.done || r.d > b.d).length; }
+function raceOrder(playerDone){
+  const list = rivals.map(r => ({ name:r.name, sail:r.sail, d:r.d, done:r.done, ft:r.ft, me:false }))
+    .concat([{ name:playerName(), sail:'#c4572f', d:b.d, done:!!playerDone, ft:playerDone ? t : 0, me:true }]);
+  list.sort((p, q) => (q.done - p.done) || (p.done ? p.ft - q.ft : q.d - p.d));
+  return list;
+}
+function boardRow(e, i, showPct){
+  const row = document.createElement('div'); row.className = 'row' + (e.me ? ' me' : '');
+  const pos = document.createElement('span'); pos.className = 'pos'; pos.textContent = i + 1;
+  const sw = document.createElement('span'); sw.className = 'sw'; sw.style.background = e.sail;
+  const nm = document.createElement('span'); nm.className = 'nm2'; nm.textContent = e.me ? '你・' + e.name : e.name;
+  const tm = document.createElement('span'); tm.className = 'tm2';
+  tm.textContent = e.done ? ('🏁 ' + e.ft.toFixed(1) + '秒') : (showPct ? ('未完賽 ' + Math.min(99, Math.floor(clamp((e.d - ST.d0)/(ST.d1 - ST.d0), 0, 1)*100)) + '%') : '');
+  row.append(pos, sw, nm, tm);
+  return row;
+}
+let boardT = 0;
+function renderBoard(dt){
+  boardT -= dt; if (boardT > 0) return; boardT = 0.15;
+  const el = $('board'); el.innerHTML = '';
+  const ttl = document.createElement('div'); ttl.className = 'ttl'; ttl.textContent = '即時名次';
+  el.appendChild(ttl);
+  raceOrder().forEach((e, i) => el.appendChild(boardRow(e, i, false)));
+}
+function updateRivals(dt){
+  for (const r of rivals){
+    if (r.done) continue;
+    r.cd -= dt; r.laneTimer -= dt;
+    if (r.laneTimer <= 0){ r.laneTimer = 2 + Math.random()*3; r.laneT = clamp(r.lane + (Math.random()-0.5)*0.6, -0.65, 0.65); }
+    // 決定要往哪裡開：沿著自己的航道，看到前方障礙就閃
+    const look = r.d + 160;
+    let tx = cx(look) + r.laneT*half(look)*0.8;
+    for (const s of SANDS){
+      const dd = s.d - r.d; if (dd < 10 || dd > 260) continue;
+      const g = sandGeom(s);
+      if (Math.abs(tx - g.x) < g.r + R + 16){
+        const cc = cx(s.d), hh = half(s.d);
+        const lg = (g.x - g.r) - (cc - hh), rg = (cc + hh) - (g.x + g.r);
+        tx = lg > rg ? ((cc - hh) + (g.x - g.r))/2 : ((g.x + g.r) + (cc + hh))/2;
+      }
+    }
+    for (const lg of LOGS){
+      const dd = lg.d - r.d; if (dd < 10 || dd > 220) continue;
+      const g = logGeom(lg, T), cc = cx(lg.d), hh = half(lg.d);
+      if (Math.abs(tx - g.x) < lg.hl + R + 14){
+        tx = g.x > cc ? Math.max(cc - hh + R + 6, g.x - lg.hl - R - 20) : Math.min(cc + hh - R - 6, g.x + lg.hl + R + 20);
+      }
+    }
+    const desA = clamp((tx - r.x)/110, -0.7, 0.7);
+    r.a += (desA - r.a)*Math.min(1, 3*dt);
+    // 玩家落後太多時對手會稍微放慢，領先太多時對手會加速，比賽比較緊湊
+    const gap = b.d - r.d;
+    const target = r.base*DF.rival*(1 + clamp(gap/4000, -0.12, DF.catchup))*(r.cd > 0 ? 0.35 : 1);
+    r.v += (target - r.v)*Math.min(1, 1.5*dt);
+    r.x += Math.sin(r.a)*r.v*dt;
+    r.d += Math.cos(r.a)*r.v*dt + flowAt(r.d)*dt;
+    r.x += driftAt(r.d)*dt;
+    const c2 = cx(r.d), h2 = half(r.d);
+    r.x = clamp(r.x, c2 - h2 + R, c2 + h2 - R);
+    // 對手也會撞到沙洲和漂流木（只會減速）
+    for (const s of SANDS){
+      if (Math.abs(s.d - r.d) > 90) continue;
+      const g = sandGeom(s), dx = r.x - g.x, dy = (r.d - s.d)/1.3, dist = Math.hypot(dx, dy) || 0.01;
+      if (dist < g.r + R){ r.x = g.x + dx/dist*(g.r + R); r.d = s.d + dy/dist*(g.r + R)*1.3; if (r.cd <= 0){ r.cd = 0.8; r.v *= 0.3; } }
+    }
+    for (const lg of LOGS){
+      if (Math.abs(lg.d - r.d) > 80) continue;
+      const g = logGeom(lg, T);
+      const ax = g.x - Math.cos(g.ang)*lg.hl, ay = lg.d - Math.sin(g.ang)*lg.hl;
+      const bx2 = g.x + Math.cos(g.ang)*lg.hl, by2 = lg.d + Math.sin(g.ang)*lg.hl;
+      const sd = segDist(r.x, r.d, ax, ay, bx2, by2), lim = R + 7;
+      if (sd.dist < lim){
+        const nx = (r.x - sd.qx)/(sd.dist || 0.01), ny = (r.d - sd.qy)/(sd.dist || 0.01);
+        r.x = sd.qx + nx*lim; r.d = sd.qy + ny*lim;
+        if (r.cd <= 0){ r.cd = 0.8; r.v *= 0.3; }
+      }
+    }
+    if (r.d >= ST.d1){ r.done = true; r.ft = t; toast('🏁 ' + r.name + ' 先抵達' + ST.to + '了！', true); Voice.say(r.name + '先到了', { pri:0 }); }
+  }
+  // 船跟船互撞：互相推開、稍微減速，不扣命
+  const all = [b].concat(rivals.filter(r => !r.done));
+  for (let i = 0; i < all.length; i++) for (let j = i + 1; j < all.length; j++){
+    const p = all[i], q = all[j];
+    const dx = q.x - p.x, dd = (q.d - p.d)*0.6, dist = Math.hypot(dx, dd) || 0.01, min = R*1.7;
+    if (dist < min){
+      const push = (min - dist)/2, nx = dx/dist, nd = dd/dist;
+      p.x -= nx*push; q.x += nx*push; p.d -= nd*push/0.6; q.d += nd*push/0.6;
+      p.v *= 0.92; q.v *= 0.92;
+      if (i === 0 && bumpCD <= 0){ bumpCD = 0.5; Sound.play('bank'); }
+    }
+  }
+  // 名次變化提示
+  placeCD -= dt;
+  const pl = playerPlace();
+  if (pl !== lastPlace && placeCD <= 0){
+    toast(pl < lastPlace ? ('超前了！目前第 ' + pl + ' 名') : ('被超過了！目前第 ' + pl + ' 名'), pl > lastPlace);
+    Voice.say((pl < lastPlace ? '超前了，第' : '被超過了，第') + pl + '名', { pri:0 });
+    lastPlace = pl; placeCD = 2.5;
+  }
+}
+
+/* ========== 遊戲狀態 ========== */
+let state = 'start';
+let items = [], fullCD = 0, boostT = 0, shieldT = 0, cargo = 0, rafts = [], gongFx = 0, boxGot = [], cargoGot = [];
+let jumpT = 0, prevD = 0, zoneRapid = false, tideState = 0, segNotice = 0;
+let b, t, got, announced, npcDone, talkNpc, talkLine, talkShown, talkFull, charmGot, bonus, parts, bumpCD, shake, cam, toastTimer, lives, invuln, countT, countHide, T;
+
+try { $('nameIn').value = localStorage.getItem(NAME_KEY) || ''; } catch(e){}
+try { const sel = JSON.parse(localStorage.getItem('tamsui-sel') || 'null'); if (sel && MODES[sel.mode] && STAGES[sel.stageId]){ mode = sel.mode; stageId = sel.stageId; if (DIFFS[sel.diff]) diff = sel.diff; } } catch(e){}
+applySelection();  // 起始排行榜
+refreshVoice();
+refreshMute();
+
+function reset(){
+  b = { x: cx(ST.d0 + 80), d: ST.d0 + 80, a: 0, v: 0 };
+  SILT_RATE = SILT_MAX/((ST.d1 - ST.d0)/DF.siltSpeed);
+  jumpT = 0; prevD = b.d; zoneRapid = false; tideState = 0; segNotice = 0;
+  t = 0; T = 0; silt = 0; got = CPS.map(() => false); announced = CPS.map(() => false); npcDone = NPCS.map(() => false); charmGot = CHARMS.map(() => false); bonus = 0;
+  parts = []; bumpCD = 0; shake = 0; cam = b.d;
+  lives = LIVES; invuln = 0;
+  items = []; fullCD = 0; boostT = 0; shieldT = 0; cargo = 0; rafts = []; gongFx = 0;
+  boxGot = BOXES.map(() => false); cargoGot = CARGOS.map(() => false);
+  resetRivals();
+  updateHud();
+}
+reset();
+
+function toast(msg, warn){
+  const el = $('toast');
+  el.textContent = msg;
+  el.className = 'show' + (warn ? ' warn' : '');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => { el.className = warn ? 'warn' : ''; }, 1800);
+}
+function playerName(){
+  const n = $('nameIn').value.trim().slice(0, 10);
+  return n || '無名船夫';
+}
+
+function startCountdown(){
+  if (state === 'count' || state === 'play') return;
+  Sound.init(); Voice.unlock(); Voice.stop(); Sound.stopMusic(); lastBeep = 4;
+  reset(); releaseKeys();
+  $('talk').classList.remove('on');
+  $('rulesP').classList.remove('on');
+  state = 'count'; countT = 3;
+  $('startP').classList.remove('on');
+  $('resultP').classList.remove('on');
+  $('hud').style.display = 'flex';
+  $('pad').style.display = 'flex';
+  refreshItem();
+  $('board').style.display = mode === 'race' ? 'flex' : 'none'; boardT = 0; if (mode === 'race') renderBoard(0);
+  const c = $('count'); c.style.display = 'block'; c.className = ''; c.textContent = '3';
+}
+$('goBtn').onclick = showRules;
+$('againBtn').onclick = startCountdown;
+$('homeBtn').onclick = () => {
+  $('resultP').classList.remove('on');
+  applySelection();
+  $('startP').classList.add('on');
+  state = 'start';
+  $('nameIn').select();
+};
+let clearArm = null;   // 按兩次才清除（有些瀏覽器會擋 confirm 對話框）
+$('clearBtn').onclick = () => {
+  const btn = $('clearBtn');
+  if (!clearArm){
+    btn.textContent = '再按一次確認清除';
+    clearArm = setTimeout(() => { clearArm = null; btn.textContent = '清除排行榜'; }, 3000);
+    return;
+  }
+  clearTimeout(clearArm); clearArm = null; btn.textContent = '清除排行榜';
+  saveRank([]);
+  renderRank($('rankResult'), [], null, 10);
+  renderRank($('rankStart'), [], null, 5);
+};
+
+function refreshItem(){
+  const btn = $('itemBtn');
+  const it = items[0];
+  btn.disabled = !it;
+  btn.classList.toggle('ready', !!it);
+  $('itemIc').textContent = it ? ITEMS[it].icon : '—';
+  btn.querySelector('small').textContent = it ? ITEMS[it].name : '道具';
+  const nx = $('itemNext');
+  nx.style.display = items[1] ? 'flex' : 'none';
+  nx.textContent = items[1] ? ITEMS[items[1]].icon : '';
+}
+function updateHud(){
+  $('cg').textContent = cargo;
+  $('tm').textContent = t.toFixed(1);
+  const sc = stageCPs();
+  $('cd').textContent = sc.filter(i => got[i]).length + '/' + sc.length;
+  $('sb').style.width = (silt/SILT_MAX*100) + '%';
+  $('lives').textContent = '❤️'.repeat(lives) + '🤍'.repeat(Math.max(0, LIVES - lives));
+  $('pl').textContent = playerPlace() + '/' + (rivals.length + 1);
+  $('pl').parentNode.style.display = mode === 'race' ? '' : 'none';
+}
+
+function bankBump(){
+  if (bumpCD > 0) return;
+  b.v *= 0.35; bumpCD = 0.6; shake = 0.2;
+  Sound.play('bank');
+  toast('擱淺了！岸邊太淺', true);
+}
+function useItem(){
+  if (state !== 'play' || !items.length) return;
+  const it = items.shift(); refreshItem();
+  if (it === 'wind'){ boostT = 4; Sound.play('wind'); toast('🌬️ 順風！帆都鼓起來了'); }
+  else if (it === 'flag'){ shieldT = 15; Sound.play('ding'); toast('🚩 令旗護身，可以擋掉一次撞擊'); }
+  else if (it === 'raft'){
+    const rd = b.d - 60;
+    rafts.push({ x: clamp(b.x, cx(rd) - half(rd) + 30, cx(rd) + half(rd) - 30), d: rd, life: 12 });
+    Sound.play('thud'); toast('🎋 竹排丟在後面了，後面的船小心！');
+  } else if (it === 'gong'){
+    gongFx = 0.9; Sound.play('gong');
+    let n = 0;
+    for (const r of rivals){ if (!r.done && r.d > b.d - 100 && r.d - b.d < 700){ r.cd = Math.max(r.cd, 2.2); r.v *= 0.4; n++; } }
+    toast(n ? '🔔 鑼聲大作！前方 ' + n + ' 艘船嚇一跳慢下來' : '🔔 鑼聲大作……可是附近沒有對手');
+  }
+}
+$('itemBtn').addEventListener('pointerdown', e => { e.preventDefault(); useItem(); });
+
+function hit(msg){
+  b.v *= 0.3;
+  if (invuln > 0) return;
+  if (shieldT > 0){ shieldT = 0; invuln = 1.0; Sound.play('ding'); toast('🚩 令旗擋下了這一撞！'); return; }
+  lives--; invuln = INVULN; shake = 0.4;
+  if (cargo > 0){ cargo--; msg += ' 掉了一箱貨，'; }
+  Sound.play('hit');
+  for (let k=0; k<16; k++){
+    const a = Math.random()*Math.PI*2, sp = 40 + Math.random()*80;
+    parts.push({ x:b.x, d:b.d, vx:Math.cos(a)*sp, vd:Math.sin(a)*sp, life:0.7, splash:true });
+  }
+  updateHud();
+  if (lives <= 0){ endGame(false); return; }
+  toast(msg + ' 剩 ' + lives + ' 條命', true);
+  Voice.say('小心！剩' + lives + '條命');
+}
+
+/* ========== 更新 ========== */
+function update(dt){
+  t += dt; T += dt;
+  silt = Math.min(SILT_MAX, t*SILT_RATE);
+  bumpCD -= dt; invuln = Math.max(0, invuln - dt); shake = Math.max(0, shake - dt);
+
+  if (keys.left)  b.a -= 2.4*dt;
+  if (keys.right) b.a += 2.4*dt;
+  b.a = clamp(b.a, -1.25, 1.25);
+  fullCD -= dt; boostT = Math.max(0, boostT - dt); shieldT = Math.max(0, shieldT - dt); gongFx = Math.max(0, gongFx - dt);
+  const load = 1 - cargo*CARGO_SLOW;
+  const target = (boostT > 0 ? 330 : keys.up ? 250 : keys.down ? 40 : 150) * (keys.down && boostT <= 0 ? 1 : load);
+  b.v += (target - b.v) * Math.min(1, (keys.up ? 1.6 : 2.2)*dt);
+
+  b.x += Math.sin(b.a)*b.v*dt + driftAt(b.d)*dt;
+  b.d += Math.cos(b.a)*b.v*dt + flowAt(b.d)*dt;
+  jumpT = Math.max(0, jumpT - dt);
+  // 落差：船往下衝
+  for (const D of DROPS){
+    if (prevD < D && b.d >= D){
+      jumpT = 0.6; b.v = Math.min(b.v + 90, 320); shake = 0.25; Sound.play('splash');
+      for (let k=0; k<26; k++){
+        const a = Math.random()*Math.PI*2, sp = 50 + Math.random()*110;
+        parts.push({ x:b.x, d:b.d, vx:Math.cos(a)*sp, vd:Math.sin(a)*sp, life:0.8, splash:true });
+      }
+    }
+  }
+  prevD = b.d;
+  // 急流提示
+  const rp = inRapid(b.d);
+  if (rp && !zoneRapid){ toast('🌊 進入急流！水流很快，小心岩石', true); Voice.say('進入急流，小心岩石'); }
+  zoneRapid = rp;
+  // 潮汐提示
+  const tg = $('tideTag');
+  if (inTideZone(b.d)){
+    const ph = tidePhase();
+    const ns = ph < TIDE.on ? 2 : ph > TIDE.period - 2.5 ? 1 : 0;
+    if (ns !== tideState){
+      if (ns === 2){ Sound.play('horn'); Voice.say('漲潮了，水往回推'); }
+      else if (ns === 1) Voice.say('快漲潮了', { pri:0 });
+      tideState = ns;
+    }
+    tg.style.display = ns ? 'block' : 'none';
+    tg.className = ns === 1 ? 'warn' : '';
+    tg.textContent = ns === 2 ? '🌊 漲潮中：水往回推，船會變慢' : '⚠ 快漲潮了！';
+  } else { tg.style.display = 'none'; tideState = 0; }
+  // 全程模式：進入中游、下游的提示
+  if (stageId === 'all'){
+    const sn = b.d >= 14000 ? 2 : b.d >= 7000 ? 1 : 0;
+    if (sn > segNotice){ segNotice = sn; toast(sn === 1 ? '進入中游：鶯歌 → 艋舺' : '進入下游：艋舺 → 淡水'); Voice.say(sn === 1 ? '進入中游' : '進入下游'); }
+  }
+
+  // 岸邊
+  const c = cx(b.d), h = half(b.d);
+  if (b.x < c-h+R){ b.x = c-h+R; b.a *= 0.5; bankBump(); }
+  else if (b.x > c+h-R){ b.x = c+h-R; b.a *= 0.5; bankBump(); }
+
+  // 沙洲
+  for (const s of SANDS){
+    if (Math.abs(s.d - b.d) > 90) continue;
+    const g = sandGeom(s);
+    const dx = b.x - g.x, dy = (b.d - s.d)/1.3;
+    const dist = Math.hypot(dx, dy) || 0.01;
+    if (dist < g.r + R){
+      b.x = g.x + dx/dist*(g.r+R);
+      b.d = s.d + dy/dist*(g.r+R)*1.3;
+      hit(s.rock ? '撞上岩石！' : '撞上沙洲！');
+      if (state !== 'play') return;
+    }
+  }
+  // 漂流木
+  for (const lg of LOGS){
+    if (Math.abs(lg.d - b.d) > 80) continue;
+    const g = logGeom(lg, T);
+    const ax = g.x - Math.cos(g.ang)*lg.hl, ay = lg.d - Math.sin(g.ang)*lg.hl;
+    const bx = g.x + Math.cos(g.ang)*lg.hl, by = lg.d + Math.sin(g.ang)*lg.hl;
+    const sd = segDist(b.x, b.d, ax, ay, bx, by);
+    const lim = R + 7;
+    if (sd.dist < lim){
+      const nx = (b.x - sd.qx)/(sd.dist || 0.01), ny = (b.d - sd.qy)/(sd.dist || 0.01);
+      b.x = sd.qx + nx*lim; b.d = sd.qy + ny*lim;
+      hit('撞到漂流木！');
+      if (state !== 'play') return;
+    }
+  }
+
+  // 碼頭：拿到史料卡 → 說書人出來講古（時間暫停）
+  for (let i = 0; i < CPS.length; i++){
+    const cp = CPS[i];
+    if (got[i]) continue;
+    if (Math.hypot(b.x - cpX(cp), b.d - cp.d) < 32 + R){
+      got[i] = true;
+      let extra = '';
+      if (cp.temple){
+        if (lives < MAX_LIVES){ lives++; extra = '媽祖保庇 +1 命'; }
+        else { bonus += CHARM_BONUS; extra = '媽祖保庇 +' + CHARM_BONUS + ' 分'; }
+      }
+      for (let k=0; k<22; k++){
+        const a = Math.random()*Math.PI*2, sp = 40 + Math.random()*90;
+        parts.push({ x:cpX(cp), d:cp.d, vx:Math.cos(a)*sp, vd:Math.sin(a)*sp, life:0.9, gold:true });
+      }
+      Sound.play('card');
+      updateHud();
+      startTalk(i, extra);
+      return;
+    }
+  }
+
+  // 史料卡預告
+  CPS.forEach((cp, i) => {
+    if (!got[i] && !announced[i] && cp.d - b.d < 800 && cp.d > b.d){
+      announced[i] = true;
+      toast('📜 前方有史料卡：' + CARDS[cp.card].name + '，靠過去拿！');
+    }
+  });
+
+  // 道具木箱
+  BOXES.forEach((o, i) => {
+    if (boxGot[i] || Math.abs(o.d - b.d) > 60) return;
+    if (Math.hypot(b.x - boxX(o), b.d - o.d) < 24 + R){
+      if (items.length >= ITEM_SLOTS){   // 道具欄滿了：木箱留著，不會蓋掉手上的道具
+        if (fullCD <= 0){ toast('道具欄滿了（' + ITEM_SLOTS + ' 個），先用掉一個才能再拿', true); fullCD = 2; }
+        return;
+      }
+      boxGot[i] = true;
+      const pool = mode === 'race' ? ['wind', 'raft', 'flag', 'gong'] : ['wind', 'flag'];
+      const it = pool[Math.floor(Math.random()*pool.length)];
+      items.push(it);
+      Voice.say('拿到' + ITEMS[it].name, { pri:0 });
+      refreshItem(); Sound.play('box');
+      toast('拿到道具：' + ITEMS[it].icon + ' ' + ITEMS[it].name + '（' + ITEMS[it].desc + '）' + (items.length > 1 ? '，排在第 2 個' : ''));
+    }
+  });
+  // 貨物
+  CARGOS.forEach((o, i) => {
+    if (cargoGot[i] || Math.abs(o.d - b.d) > 60) return;
+    if (Math.hypot(b.x - boxX(o), b.d - o.d) < 22 + R){
+      if (cargo >= CARGO_MAX){ cargoGot[i] = true; toast('船上已經裝滿了，載不下了'); return; }
+      cargoGot[i] = true; cargo++; Sound.play('box');
+      Voice.say(o.kind === 'camphor' ? '裝上樟腦' : '裝上茶葉', { pri:0 });
+      toast((o.kind === 'camphor' ? '裝上一箱樟腦' : '裝上一簍茶葉') + '！船變重了（' + cargo + '/' + CARGO_MAX + '）');
+    }
+  });
+  // 竹排：對手撞到會大幅減速
+  for (const rf of rafts){
+    rf.life -= dt;
+    for (const r of rivals){
+      if (r.done || rf.hitBy === r) continue;
+      if (Math.abs(r.x - rf.x) < 34 + R*0.6 && Math.abs(r.d - rf.d) < 22 + R*0.6){
+        rf.hitBy = r; r.cd = Math.max(r.cd, 1.8); r.v *= 0.15; rf.life = Math.min(rf.life, 0.6);
+        toast('🎋 ' + r.name + ' 撞上竹排了！');
+      }
+    }
+  }
+  rafts = rafts.filter(rf => rf.life > 0);
+
+  // 平安符
+  CHARMS.forEach((ch, i) => {
+    if (charmGot[i]) return;
+    if (Math.hypot(b.x - charmX(ch), b.d - ch.d) < 22 + R){
+      charmGot[i] = true;
+      Sound.play('charm');
+      if (lives < MAX_LIVES){ lives++; toast('拿到平安符！+1 命'); Voice.say('平安符，加一條命', { pri:0 }); }
+      else { bonus += CHARM_BONUS; toast('平安符（命已滿）+' + CHARM_BONUS + ' 分'); }
+      for (let k=0; k<18; k++){
+        const a = Math.random()*Math.PI*2, sp = 40 + Math.random()*80;
+        parts.push({ x:charmX(ch), d:ch.d, vx:Math.cos(a)*sp, vd:Math.sin(a)*sp, life:0.8, red:true });
+      }
+    }
+  });
+
+  if (b.v > 70 && Math.random() < 0.85){
+    parts.push({ x: b.x - Math.sin(b.a)*32 + (Math.random()-0.5)*10, d: b.d - Math.cos(b.a)*32, vx:0, vd:0, life:0.8 });
+  }
+  for (const p of parts){ p.life -= dt; p.x += p.vx*dt; p.d += p.vd*dt; }
+  parts = parts.filter(p => p.life > 0);
+
+  updateRivals(dt);
+  renderBoard(dt);
+  cam = b.d;
+  updateHud();
+  if (b.d >= ST.d1) endGame(true);
+}
+
+/* ========== 結算 ========== */
+function endGame(done){
+  state = 'result';
+  Sound.stopMusic(); Sound.play(done ? 'finish' : 'over'); Voice.stop();
+  releaseKeys();
+  clearTimeout(toastTimer); $('toast').className = '';
+  $('hud').style.display = 'none';
+  $('pad').style.display = 'none';
+  $('board').style.display = 'none';
+  $('count').style.display = 'none';
+  const rr = $('raceRes'); rr.innerHTML = '';
+  const fin = raceOrder(done);
+  fin.forEach((e, i) => { const row = boardRow(e, i, true); rr.appendChild(row); });
+
+  $('tideTag').style.display = 'none';
+  const sc = stageCPs();
+  const n = sc.filter(i => got[i]).length;
+  const prog = clamp((b.d - ST.d0)/(ST.d1 - ST.d0), 0, 1);
+  const race = mode === 'race';
+  const place = done && race ? 1 + rivals.filter(r => r.done).length : 0;
+  const par = (ST.d1 - ST.d0)/55;   // 標準秒數，越快完成分數越高
+  const score = done
+    ? Math.max(0, Math.round((par - t)*15)) + n*500 + lives*400 + bonus + cargo*CARGO_SCORE + (race ? PLACE_BONUS[place - 1] : 0)
+    : Math.round(prog*2000) + n*500 + bonus;
+  $('raceRes').style.display = race ? '' : 'none';
+  $('raceResTitle').style.display = race ? '' : 'none';
+  $('rPlace').parentNode.style.display = race ? '' : 'none';
+  const pct = Math.round(silt/SILT_MAX*100);
+
+  $('rTitle').textContent = done ? (race ? (place === 1 ? '第一名抵達' + ST.to + '！' : '抵達' + ST.to + '！第 ' + place + ' 名') : '抵達' + ST.to + '！') : '翻船了！';
+  const sayTitle = $('rTitle').textContent.replace(/\s/g, '');
+  setTimeout(() => { if (state === 'result') Voice.say(sayTitle); }, 1100);
+  $('rPlace').textContent = done ? place : '—';
+  $('finishText').textContent = done ? FINISH_TEXTS[stageId] : ('還差 ' + Math.round((1-prog)*100) + '% 就到' + ST.to + '，再試一次！');
+  $('rTime').textContent = t.toFixed(1);
+  $('rLives').textContent = lives;
+  $('rCargo').textContent = done ? cargo : 0;
+  $('rCards').textContent = n + '/' + sc.length;
+  $('rScore').textContent = score;
+  $('rLearn').textContent = '這趟河道淤積到 ' + pct + '%。動作越慢，河道越淺、沙洲越多——淡水河沿岸的港口，就是這樣一個接一個讓大船進不來的。';
+
+  const entry = { name: playerName(), score, time: +t.toFixed(1), cards: n, done, place, ts: Date.now() };
+  const list = loadRank(); list.push(entry);
+  list.sort((x, y) => y.score - x.score || x.ts - y.ts);
+  const kept = list.slice(0, 50);
+  saveRank(kept);
+  const myRank = kept.findIndex(r => r.ts === entry.ts) + 1;
+  $('rRankTitle').textContent = '排行榜・' + rankLabel() + (myRank ? '（' + entry.name + ' 第 ' + myRank + ' 名）' : '');
+  renderRank($('rankResult'), kept, entry.ts, 10);
+
+  const grid = $('cardGrid');
+  grid.innerHTML = '';
+  sc.forEach(i => {
+    const cp = CPS[i], c = CARDS[cp.card];
+    const el = document.createElement('div');
+    el.className = 'card ' + (got[i] ? 'got' : 'miss');
+    el.innerHTML = got[i] ? (c.name + '<small>' + c.era + '</small>') : ('？？？<small>沒拿到</small>');
+    if (got[i]) el.onclick = () => openCard(cp.card);
+    grid.appendChild(el);
+  });
+  $('resultP').classList.add('on');
+}
+let talkExtra = '';
+function startTalk(i, extra){
+  state = 'talk'; talkNpc = i; talkLine = 0; talkExtra = extra || '';
+  Sound.duck(true);
+  const cd = CARDS[CPS[i].card];
+  $('talkCard').textContent = '📜 取得史料卡：' + cd.name + (talkExtra ? '　' + talkExtra : '');
+  releaseKeys();
+  b.v = 0; cam = b.d;
+  clearTimeout(toastTimer); $('toast').className = '';
+  const n = NPCS[i];
+  $('talkAv').innerHTML = npcSvg(n.look);
+  $('talkNm').textContent = '說書人・' + n.who;
+  // 直式：對話框放上方；橫式：放在說書人的另一側
+  $('talk').classList.toggle('top', !LAND || Math.sign(CPS[i].off) > 0);
+  showLine();
+  $('talk').classList.add('on');
+}
+function showLine(){
+  talkShown = 0; talkFull = false;
+  $('talkTx').textContent = '';
+  $('talkNx').textContent = talkLine < NPCS[talkNpc].lines.length - 1 ? '繼續 ▶' : '出發 ▶';
+  $('talkNx').style.visibility = 'hidden';
+  Voice.npc(NPCS[talkNpc].lines[talkLine], NPCS[talkNpc].look);
+}
+function advanceTalk(){
+  if (state !== 'talk') return;
+  const lines = NPCS[talkNpc].lines;
+  if (!talkFull){ talkShown = lines[talkLine].length; return; }   // 先把整句顯示完
+  Sound.play('tick');
+  if (talkLine < lines.length - 1){ talkLine++; showLine(); return; }
+  $('talk').classList.remove('on');
+  Voice.stop();
+  npcDone[talkNpc] = true;
+  invuln = Math.max(invuln, 1.0);
+  Sound.duck(false);
+  showPop(CARDS[CPS[talkNpc].card], talkExtra);
+  state = 'play';
+}
+function tickTalk(dt){
+  const line = NPCS[talkNpc].lines[talkLine];
+  if (talkShown < line.length){
+    talkShown = Math.min(line.length, talkShown + dt*28);
+    $('talkTx').textContent = line.slice(0, Math.floor(talkShown));
+  }
+  if (!talkFull && talkShown >= line.length){
+    talkFull = true; $('talkTx').textContent = line; $('talkNx').style.visibility = 'visible';
+  }
+}
+$('talk').onclick = advanceTalk;
+
+function showPop(c, extra){
+  $('popN').textContent = c.name;
+  $('popE').textContent = c.era;
+  $('popX').textContent = extra || '';
+  const el = $('pop'); el.classList.remove('go'); void el.offsetWidth; el.classList.add('go');
+}
+function openCard(i){
+  const c = CARDS[i];
+  $('cName').textContent = c.name;
+  $('cEra').textContent = c.era;
+  $('cText').textContent = c.text;
+  $('cLearn').textContent = c.learn;
+  $('cSrc').textContent = c.src;
+  $('cardP').classList.add('on');
+}
+$('cClose').onclick = () => $('cardP').classList.remove('on');
+
+/* ========== 繪圖 ========== */
+function sy(d){ return LH*0.72 - (d - cam); }
+function dAt(y){ return cam + (LH*0.72 - y); }
+
+function riverPath(hf){
+  ctx.beginPath();
+  for (let y=-20; y<=LH+20; y+=10){ const d = dAt(y); ctx.lineTo(cx(d) - hf(d), y); }
+  for (let y=LH+20; y>=-20; y-=10){ const d = dAt(y); ctx.lineTo(cx(d) + hf(d), y); }
+  ctx.closePath();
+}
+function rrect(x, y, w, h, r){
+  ctx.beginPath();
+  if (ctx.roundRect) ctx.roundRect(x, y, w, h, r); else ctx.rect(x, y, w, h);
+}
+function label(text, x, y, gold, dy){
+  dy = dy || 0;
+  ctx.font = '700 15px "Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif';
+  const w = ctx.measureText(text).width + 16;
+  if (!dy) x = LAND ? clamp(x, 70, LW - 95) : clamp(x, w/2 + 6, LW - w/2 - 30);
+  uprightText(x, y, () => {
+    ctx.fillStyle = gold ? '#ffd770' : 'rgba(255,248,230,.92)';
+    ctx.strokeStyle = gold ? '#7a3b12' : '#8b5a2b'; ctx.lineWidth = gold ? 2.5 : 2;
+    rrect(-w/2, -13 + dy, w, 26, 6); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = gold ? '#5a2a08' : '#6a3a10'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillText(text, 0, 1 + dy);
+  });
+}
+
+/* ========== 岸上的建築（正面圖，中心在 0,0） ========== */
+function roofSwallow(w, y, h, col){   // 燕尾脊屋頂
+  ctx.fillStyle = col;
+  ctx.beginPath(); ctx.moveTo(-w/2 - 8, y + h); ctx.quadraticCurveTo(-w/2 + 2, y + h - 4, -w/2 + 6, y);
+  ctx.lineTo(w/2 - 6, y); ctx.quadraticCurveTo(w/2 - 2, y + h - 4, w/2 + 8, y + h); ctx.closePath(); ctx.fill();
+  ctx.strokeStyle = 'rgba(90,30,10,.35)'; ctx.lineWidth = 1;
+  for (let x = -w/2 + 4; x < w/2; x += 6){ ctx.beginPath(); ctx.moveTo(x, y + 2); ctx.lineTo(x*1.08, y + h - 2); ctx.stroke(); }
+  ctx.strokeStyle = '#7a2a12'; ctx.lineWidth = 3; ctx.lineCap = 'round';
+  ctx.beginPath(); ctx.moveTo(-w/2 - 4, y - 9); ctx.quadraticCurveTo(-w/2 + 2, y - 1, -w/2 + 10, y - 2);
+  ctx.lineTo(w/2 - 10, y - 2); ctx.quadraticCurveTo(w/2 - 2, y - 1, w/2 + 4, y - 9); ctx.stroke();
+}
+function drawScene(type, text){
+  ctx.fillStyle = 'rgba(0,0,0,.18)'; ctx.fillRect(-42, 26, 88, 7);
+  if (type === 'gate'){                       // 起點：新莊港牌樓
+    ctx.fillStyle = '#c9b48a'; ctx.fillRect(-44, 22, 88, 6);
+    ctx.fillStyle = '#8b3a1a'; ctx.fillRect(-36, -14, 9, 38); ctx.fillRect(27, -14, 9, 38);
+    ctx.fillStyle = '#b8432a'; ctx.fillRect(-40, -18, 80, 8);
+    roofSwallow(76, -32, 12, '#d9702b');
+    ctx.fillStyle = '#2b2118'; rrect(-22, -12, 44, 16, 2); ctx.fill();
+    ctx.fillStyle = '#ffd770'; ctx.font = '900 11px "Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif';
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(text || '', 0, -3.5);
+    ctx.fillStyle = '#e03b2a';
+    for (const lx of [-31, 31]){ ctx.beginPath(); ctx.ellipse(lx, 2, 4, 5, 0, 0, Math.PI*2); ctx.fill(); }
+    ctx.fillStyle = '#b08a55'; ctx.fillRect(-20, 12, 10, 10); ctx.fillRect(-8, 14, 9, 8); ctx.fillRect(10, 12, 10, 10);
+  } else if (type === 'fort'){                // 終點：淡水紅毛城
+    ctx.fillStyle = '#7f9a5c'; ctx.beginPath(); ctx.moveTo(-50, 28); ctx.quadraticCurveTo(0, 14, 50, 28); ctx.fill();
+    ctx.fillStyle = '#b5402a'; ctx.fillRect(-26, -22, 52, 46);
+    ctx.fillStyle = '#9a3322'; ctx.fillRect(-26, 14, 52, 10);
+    for (let k = 0; k < 6; k++) ctx.fillRect(-26 + k*9.4, -28, 5.5, 7);
+    ctx.fillStyle = '#5a1f12';
+    ctx.beginPath(); ctx.moveTo(-7, 24); ctx.lineTo(-7, 8); ctx.quadraticCurveTo(0, 1, 7, 8); ctx.lineTo(7, 24); ctx.fill();
+    ctx.fillStyle = '#f0d9a0';
+    for (const wx of [-18, 11]) for (const wy of [-14, -2]) ctx.fillRect(wx, wy, 7, 8);
+    ctx.strokeStyle = '#3b2412'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(18, -28); ctx.lineTo(18, -48); ctx.stroke();
+    ctx.fillStyle = '#ffd770'; ctx.beginPath(); ctx.moveTo(18, -48); ctx.lineTo(34, -43); ctx.lineTo(18, -38); ctx.closePath(); ctx.fill();
+  }
+}
+
+function drawBuilding(type, sign){
+  ctx.fillStyle = 'rgba(0,0,0,.18)'; ctx.fillRect(-38, 24, 80, 7);
+  if (type === 'mazu' || type === 'temple'){
+    ctx.fillStyle = '#c9b48a'; ctx.fillRect(-40, 18, 80, 8);                 // 台基
+    ctx.fillStyle = '#b8432a'; ctx.fillRect(-31, -6, 62, 25);                 // 牆
+    ctx.fillStyle = '#6a2a10'; ctx.fillRect(-9, 2, 18, 17);                   // 門
+    ctx.fillStyle = '#d9a441'; ctx.fillRect(-0.8, 2, 1.6, 17);
+    ctx.fillStyle = '#e8c070'; ctx.fillRect(-26, 4, 10, 9); ctx.fillRect(16, 4, 10, 9);
+    ctx.strokeStyle = '#8b3a1a'; ctx.lineWidth = 1;
+    for (const wx of [-26, 16]) for (let k = 1; k < 4; k++){ ctx.beginPath(); ctx.moveTo(wx + k*2.5, 4); ctx.lineTo(wx + k*2.5, 13); ctx.stroke(); }
+    if (type === 'temple'){ roofSwallow(56, -30, 10, '#c8662e'); }           // 龍山寺：重簷
+    roofSwallow(66, -18, 13, type === 'mazu' ? '#d9702b' : '#c8662e');
+    ctx.fillStyle = '#e8c070'; ctx.beginPath(); ctx.arc(0, type === 'temple' ? -35 : -23, 3.5, 0, Math.PI*2); ctx.fill();
+    ctx.fillStyle = '#2b2118'; rrect(-9, -5, 18, 8, 1.5); ctx.fill();          // 匾額
+    ctx.fillStyle = '#ffd770'; ctx.font = '900 7px "Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif';
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(sign || '', 0, -0.8);
+    ctx.fillStyle = '#e03b2a';
+    for (const lx of [-17, 17]){ ctx.beginPath(); ctx.ellipse(lx, -1, 3.2, 4, 0, 0, Math.PI*2); ctx.fill(); }
+  } else if (type === 'shop' || type === 'tea'){
+    const n = type === 'shop' ? 3 : 2, uw = type === 'shop' ? 24 : 34;
+    for (let k = 0; k < n; k++){
+      const x0 = -n*uw/2 + k*uw;
+      ctx.fillStyle = k % 2 ? '#c27a4e' : '#b56a42'; ctx.fillRect(x0, -10, uw, 34);
+      ctx.fillStyle = '#5a3018';
+      ctx.beginPath(); ctx.moveTo(x0 - 2, -10); ctx.lineTo(x0 + uw/2, -22); ctx.lineTo(x0 + uw + 2, -10); ctx.closePath(); ctx.fill();
+      ctx.fillStyle = '#3b2412'; ctx.fillRect(x0 + uw/2 - 5, 10, 10, 14);
+      ctx.fillStyle = '#f0d9a0'; ctx.fillRect(x0 + 4, -4, uw - 8, 8);
+    }
+    ctx.fillStyle = 'rgba(70,40,20,.5)'; ctx.fillRect(-n*uw/2, 8, n*uw, 3);   // 亭仔腳
+    if (type === 'tea'){
+      ctx.fillStyle = '#4f7a3e'; ctx.beginPath(); ctx.arc(0, -2, 9, 0, Math.PI*2); ctx.fill();
+      ctx.fillStyle = '#fff3cf'; ctx.font = '900 11px "Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif';
+      ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText('茶', 0, -1);
+      ctx.fillStyle = '#c9a66b';
+      for (let k = 0; k < 3; k++){ ctx.beginPath(); ctx.ellipse(-30 + k*8, 26, 4, 3, 0, 0, Math.PI*2); ctx.fill(); }  // 茶簍
+    } else {
+      ctx.fillStyle = '#c62f22'; ctx.fillRect(-6, -8, 12, 14);
+      ctx.fillStyle = '#ffd770'; ctx.font = '900 9px "Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif';
+      ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(sign || '郊', 0, -1);
+    }
+  } else if (type === 'kiln'){                 // 鶯歌陶窯
+    ctx.fillStyle = '#9a5a3a'; ctx.beginPath(); ctx.ellipse(-8, 12, 30, 22, 0, Math.PI, 0); ctx.fill();
+    ctx.fillRect(-38, 12, 60, 12);
+    ctx.fillStyle = '#6e3a22'; ctx.beginPath(); ctx.ellipse(-8, 18, 7, 8, 0, Math.PI, 0); ctx.fill(); ctx.fillRect(-15, 18, 14, 6);
+    ctx.fillStyle = '#ff9a3c'; ctx.fillRect(-12, 19, 8, 5);
+    ctx.fillStyle = '#7a4a2a'; ctx.fillRect(14, -24, 9, 36);
+    ctx.fillStyle = 'rgba(200,200,200,.6)';
+    for (let k = 0; k < 3; k++){ ctx.beginPath(); ctx.arc(19 + k*4, -30 - k*8 + Math.sin(T*2 + k)*2, 5 + k*2, 0, Math.PI*2); ctx.fill(); }
+    ctx.fillStyle = '#b5703f';
+    for (const [px, pw] of [[30, 6], [38, 5], [34, 4]]){ ctx.beginPath(); ctx.ellipse(px, 20 - pw, pw, pw*1.2, 0, 0, Math.PI*2); ctx.fill(); }
+  } else if (type === 'port'){
+    ctx.fillStyle = '#9a7a55'; ctx.fillRect(-30, -6, 44, 30);
+    ctx.fillStyle = '#5a4030'; ctx.beginPath(); ctx.moveTo(-34, -6); ctx.lineTo(-8, -20); ctx.lineTo(18, -6); ctx.closePath(); ctx.fill();
+    ctx.fillStyle = '#3b2412'; ctx.fillRect(-14, 8, 12, 16);
+    ctx.strokeStyle = '#5a3a1c'; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.moveTo(28, 24); ctx.lineTo(28, -26); ctx.stroke();
+    ctx.fillStyle = '#c62f22'; ctx.beginPath(); ctx.moveTo(28, -26); ctx.lineTo(42, -21); ctx.lineTo(28, -16); ctx.closePath(); ctx.fill();
+    ctx.fillStyle = '#b08a55'; ctx.fillRect(18, 14, 8, 8); ctx.fillRect(30, 16, 8, 8); ctx.fillRect(24, 8, 8, 7);
+    if (sign){
+      ctx.fillStyle = '#2b2118'; ctx.fillRect(-18, -3, 20, 12);
+      ctx.fillStyle = '#ffd770'; ctx.font = '900 9px "Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif';
+      ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(sign, -8, 3);
+    }
+  }
+}
+
+function uprightText(x, y, fn){   // 橫式時把文字轉正
+  ctx.save(); ctx.translate(x, y); if (LAND) ctx.rotate(-Math.PI/2); fn(); ctx.restore();
+}
+function townNear(d, side){ return TOWNS.some(tw => tw.side === side && Math.abs(tw.d - d) < 320); }
+
+function drawBoatAt(x, y, a, sail, alpha, sc){
+  ctx.save();
+  ctx.translate(x, y); ctx.rotate(a); ctx.scale(BOAT_SCALE*(sc || 1), BOAT_SCALE*(sc || 1));
+  ctx.globalAlpha = alpha;
+  ctx.fillStyle = 'rgba(0,0,0,.2)';
+  ctx.beginPath(); ctx.ellipse(3, 4, 11, 19, 0, 0, Math.PI*2); ctx.fill();
+  ctx.fillStyle = '#6e3f22';
+  ctx.beginPath(); ctx.moveTo(0, -22); ctx.quadraticCurveTo(12, -6, 10, 15); ctx.lineTo(-10, 15); ctx.quadraticCurveTo(-12, -6, 0, -22); ctx.fill();
+  ctx.fillStyle = '#a8703f';
+  ctx.beginPath(); ctx.moveTo(0, -16); ctx.quadraticCurveTo(8, -5, 7, 12); ctx.lineTo(-7, 12); ctx.quadraticCurveTo(-8, -5, 0, -16); ctx.fill();
+  ctx.fillStyle = '#5a3a1c'; ctx.fillRect(-4, 6, 8, 5);
+  ctx.fillStyle = sail; ctx.fillRect(-15, -6, 30, 9);
+  ctx.strokeStyle = 'rgba(0,0,0,.35)'; ctx.lineWidth = 1.2;
+  for (let k = -10; k <= 10; k += 5){ ctx.beginPath(); ctx.moveTo(k, -6); ctx.lineTo(k, 3); ctx.stroke(); }
+  ctx.fillStyle = '#3b2412'; ctx.beginPath(); ctx.arc(0, -1, 2.5, 0, Math.PI*2); ctx.fill();
+  ctx.restore();
+}
+function drawBoat(){
+  const js = jumpT > 0 ? 1 + 0.35*Math.sin(Math.PI*(1 - jumpT/0.6)) : 1;
+  const y = sy(b.d);
+  if (gongFx > 0){   // 銅鑼的聲波
+    for (let k = 0; k < 3; k++){
+      const rr = (0.9 - gongFx)*300 + k*40;
+      ctx.strokeStyle = 'rgba(255,215,112,' + (gongFx*0.8) + ')'; ctx.lineWidth = 4;
+      ctx.beginPath(); ctx.arc(b.x, y, rr, Math.PI*1.1, Math.PI*1.9); ctx.stroke();
+    }
+  }
+  if (boostT > 0){   // 順風的風線
+    ctx.strokeStyle = 'rgba(255,255,255,.7)'; ctx.lineWidth = 2;
+    for (let k = 0; k < 5; k++){
+      const xx = b.x + (k - 2)*12, off = ((T*600 + k*37) % 80);
+      ctx.beginPath(); ctx.moveTo(xx, y + 30 + off); ctx.lineTo(xx, y + 60 + off); ctx.stroke();
+    }
+  }
+  drawBoatAt(b.x, y, b.a, boostT > 0 ? '#ff8a3c' : '#c4572f', (invuln > 0 && Math.floor(invuln*10) % 2 === 0) ? 0.35 : 1, js);
+  if (cargo > 0){    // 船上的貨
+    ctx.save(); ctx.translate(b.x, y); ctx.rotate(b.a);
+    for (let k = 0; k < cargo; k++){ ctx.fillStyle = k % 2 ? '#b8955a' : '#c8a46a'; ctx.strokeStyle = '#5a3519'; ctx.lineWidth = 1; ctx.fillRect(-11 + (k % 3)*8, 12 + Math.floor(k/3)*7, 7, 6); ctx.strokeRect(-11 + (k % 3)*8, 12 + Math.floor(k/3)*7, 7, 6); }
+    ctx.restore();
+  }
+  if (shieldT > 0){  // 令旗護盾
+    const pr = 40 + Math.sin(T*6)*3;
+    ctx.strokeStyle = 'rgba(255,215,112,' + (shieldT < 3 && Math.floor(shieldT*6) % 2 ? 0.3 : 0.85) + ')'; ctx.lineWidth = 3;
+    ctx.beginPath(); ctx.arc(b.x, y, pr, 0, Math.PI*2); ctx.stroke();
+    uprightText(b.x + pr*0.7, y - pr*0.7, () => { ctx.font = '18px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText('🚩', 0, 0); });
+  }
+}
+function placeTag(x, y, place, text, col, me){
+  uprightText(x, y, () => {
+    ctx.font = (me ? '900 12px' : '700 11px') + ' "Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif';
+    const w = ctx.measureText(text).width + 30;
+    ctx.fillStyle = me ? 'rgba(196,87,47,.95)' : 'rgba(255,248,230,.92)'; ctx.strokeStyle = me ? '#ffd770' : col; ctx.lineWidth = 2;
+    rrect(-w/2, 34, w, 19, 6); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = col === '#c4572f' ? '#7a2a12' : col; ctx.beginPath(); ctx.arc(-w/2 + 10, 43.5, 7.5, 0, Math.PI*2); ctx.fill();
+    ctx.fillStyle = '#fff'; ctx.font = '900 11px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillText(place, -w/2 + 10, 44);
+    ctx.fillStyle = me ? '#fff' : '#2b2118'; ctx.font = (me ? '900 12px' : '700 11px') + ' "Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif';
+    ctx.fillText(text, 9, 44);
+  });
+}
+function drawRivals(){
+  const order = raceOrder();
+  for (const r of rivals){
+    const y = sy(r.d); if (y < -60 || y > LH + 60) continue;
+    drawBoatAt(r.x, y, r.a, r.sail, r.cd > 0 && Math.floor(r.cd*10) % 2 === 0 ? 0.5 : 1);
+    placeTag(r.x, y, order.findIndex(e => !e.me && e.name === r.name) + 1, r.name, r.sail, false);
+  }
+  if (state !== 'start' && mode === 'race') placeTag(b.x, sy(b.d), order.findIndex(e => e.me) + 1, '你', '#c4572f', true);
+}
+
+function drawProgress(){
+  const x = LAND ? 50 : LW - 14, top = LAND ? 110 : 90, bot = LAND ? 690 : 620;
+  ctx.strokeStyle = 'rgba(40,25,10,.55)'; ctx.lineWidth = 6; ctx.lineCap = 'round';
+  ctx.beginPath(); ctx.moveTo(x, top); ctx.lineTo(x, bot); ctx.stroke();
+  ctx.strokeStyle = 'rgba(255,240,200,.9)'; ctx.lineWidth = 2;
+  ctx.beginPath(); ctx.moveTo(x, top); ctx.lineTo(x, bot); ctx.stroke();
+  const P = d => bot - clamp((d - ST.d0)/(ST.d1 - ST.d0), 0, 1)*(bot-top);
+  stageCPs().forEach(i => {
+    const cp = CPS[i], y = P(cp.d);
+    ctx.fillStyle = got[i] ? '#ffd770' : '#fff'; ctx.strokeStyle = '#6a3a10'; ctx.lineWidth = 1.5;
+    ctx.beginPath(); ctx.arc(x, y, 4, 0, Math.PI*2); ctx.fill(); ctx.stroke();
+  });
+  ctx.fillStyle = '#222'; ctx.fillRect(x-6, top-3, 12, 4);
+  for (const r of rivals){
+    const ry = P(r.d);
+    ctx.fillStyle = r.sail; ctx.strokeStyle = '#fff'; ctx.lineWidth = 1.5;
+    ctx.beginPath(); ctx.arc(x, ry, 4.5, 0, Math.PI*2); ctx.fill(); ctx.stroke();
+  }
+  const by = P(b.d);
+  ctx.fillStyle = '#c4572f'; ctx.strokeStyle = '#fff'; ctx.lineWidth = 2;
+  ctx.beginPath(); ctx.moveTo(x, by-8); ctx.lineTo(x+6, by+5); ctx.lineTo(x-6, by+5); ctx.closePath(); ctx.fill(); ctx.stroke();
+}
+
+function drawAhead(){
+  const i = CPS.findIndex((cp, k) => !got[k] && cp.d > b.d && inStage(cp.d));
+  if (i < 0) return;
+  const cp = CPS[i];
+  if (sy(cp.d) > 40 || cp.d - b.d > 1500) return;
+  const x = LAND ? clamp(cpX(cp), 80, LW - 110) : clamp(cpX(cp), 70, LW - 90);
+  const bob = Math.sin(performance.now()/180)*3;
+  ctx.font = '700 14px "Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif';
+  const txt = (LAND ? '▶ ' : '▲ ') + '史料卡 ' + CARDS[cp.card].name;
+  const w = ctx.measureText(txt).width + 18;
+  const y = LAND ? 18 + w/2 : 78;
+  uprightText(x, y + bob, () => {
+    ctx.fillStyle = 'rgba(255,215,112,.95)'; ctx.strokeStyle = '#7a3b12'; ctx.lineWidth = 2;
+    rrect(-w/2, -13, w, 26, 13); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = '#5a2a08'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillText(txt, 0, 1);
+  });
+}
+
+function draw(){
+  ctx.setTransform(cv.width / SW, 0, 0, cv.height / SH, 0, 0);
+  if (LAND) ctx.transform(0, 1, -1, 0, LH, 0);   // 直式世界轉成橫式：往上游 → 往右
+  ctx.save();
+  if (shake > 0) ctx.translate((Math.random()-0.5)*20*shake, (Math.random()-0.5)*20*shake);
+
+  ctx.fillStyle = '#93ab6c'; ctx.fillRect(-10, -10, LW+20, LH+20);
+
+  // 陸地裝飾
+  const step = 70;
+  const dStart = Math.floor(dAt(LH+60)/step)*step, dEnd = dAt(-60);
+  for (let d = dStart; d < dEnd; d += step){
+    const i = Math.round(d/step);
+    for (const side of [-1, 1]){
+      for (let k=0; k<2; k++){
+        const r = rnd(i*13 + side*7 + k*31);
+        const x = cx(d) + side*(baseHalf(d) + 20 + r*150);
+        const y = sy(d) + rnd(i*3 + side + k*17)*50 - 25;
+        if (x < -20 || x > LW+20) continue;
+        if (townNear(d, side) && r < 0.85){
+          ctx.fillStyle = '#b5643c'; ctx.fillRect(x-9, y-7, 18, 14);
+          ctx.fillStyle = '#7d3b1f'; ctx.fillRect(x-10, y-8, 20, 5);
+        } else if (r < 0.55){
+          ctx.fillStyle = '#4f7a3e'; ctx.beginPath(); ctx.arc(x, y, 10, 0, Math.PI*2); ctx.fill();
+          ctx.fillStyle = '#6a9650'; ctx.beginPath(); ctx.arc(x-3, y-3, 6, 0, Math.PI*2); ctx.fill();
+        } else {
+          ctx.fillStyle = 'rgba(200,190,110,.45)'; ctx.fillRect(x-16, y-10, 32, 20);
+        }
+      }
+    }
+  }
+
+  // 淤積灘地與水面
+  riverPath(baseHalf); ctx.fillStyle = '#dcc68f'; ctx.fill();
+  riverPath(half);
+  const g = ctx.createLinearGradient(0, 0, LW, 0);
+  g.addColorStop(0, '#386f96'); g.addColorStop(0.5, '#4a86ae'); g.addColorStop(1, '#386f96');
+  ctx.fillStyle = g; ctx.fill();
+  ctx.strokeStyle = 'rgba(190,225,240,.6)'; ctx.lineWidth = 2; ctx.stroke();
+
+  // 水紋
+  ctx.strokeStyle = 'rgba(255,255,255,.22)'; ctx.lineWidth = 1.5;
+  const rs = 55;
+  for (let d = Math.floor(dAt(LH+20)/rs)*rs; d < dAt(-20); d += rs){
+    const i = Math.round(d/rs);
+    for (let j=0; j<3; j++){
+      const x = cx(d) + (rnd(i*9 + j*5)*2 - 1)*0.8*half(d);
+      const y = sy(d) + j*18;
+      ctx.beginPath(); ctx.moveTo(x-8, y); ctx.quadraticCurveTo(x, y-4, x+8, y); ctx.stroke();
+    }
+  }
+
+  // 急流：白色水紋快速往下游流
+  for (const z of RAPIDS){
+    if (sy(z[0]) < -40 || sy(z[1]) > LH + 40) continue;
+    ctx.strokeStyle = 'rgba(255,255,255,.55)'; ctx.lineWidth = 2.5; ctx.lineCap = 'round';
+    const sp = 70, off = (T*260) % sp;
+    for (let d = z[0] + off; d < z[1]; d += sp){
+      const y = sy(d); if (y < -20 || y > LH + 20) continue;
+      const k = Math.round((d - off)/sp);
+      for (let j = 0; j < 4; j++){
+        const x = cx(d) + (rnd(k*7 + j*3)*2 - 1)*0.8*half(d);
+        ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x, y - 22); ctx.stroke();
+      }
+    }
+    const ly = sy(z[0] + 60);
+    if (ly > -20 && ly < LH + 20) label('⚠ 急流', cx(z[0] + 60) - baseHalf(z[0] + 60) - 40, ly);
+  }
+  // 落差：一道白色浪花，上方水色較深
+  for (const D of DROPS){
+    const y = sy(D); if (y < -40 || y > LH + 40) continue;
+    const l0 = cx(D) - half(D), r0 = cx(D) + half(D);
+    const g2 = ctx.createLinearGradient(0, y - 40, 0, y);
+    g2.addColorStop(0, 'rgba(20,50,80,0)'); g2.addColorStop(1, 'rgba(20,50,80,.35)');
+    ctx.fillStyle = g2; ctx.fillRect(l0, y - 40, r0 - l0, 40);
+    ctx.fillStyle = 'rgba(255,255,255,.9)';
+    ctx.beginPath(); ctx.moveTo(l0, y);
+    for (let x = l0; x <= r0; x += 12) ctx.lineTo(x + 6, y - 6 - Math.sin(T*10 + x)*3), ctx.lineTo(x + 12, y);
+    ctx.lineTo(r0, y + 8); ctx.lineTo(l0, y + 8); ctx.closePath(); ctx.fill();
+    label('落差', r0 + 34, y);
+  }
+  // 潮汐區：漲潮時畫出往回推的箭頭
+  if (tideOn(cam)){
+    ctx.fillStyle = 'rgba(255,255,255,.35)';
+    const sp = 90, off = (T*60) % sp;
+    for (let d = Math.floor(dAt(LH)/sp)*sp - off; d < dAt(0); d += sp){
+      if (!inTideZone(d)) continue;
+      const y = sy(d);
+      for (let j = -1; j <= 1; j++){
+        const x = cx(d) + j*0.5*half(d);
+        ctx.beginPath(); ctx.moveTo(x, y + 10); ctx.lineTo(x - 8, y - 2); ctx.lineTo(x + 8, y - 2); ctx.closePath(); ctx.fill();
+      }
+    }
+  }
+  if (inTideZone(cam) && sy(TIDE.d0) > -20 && sy(TIDE.d0) < LH + 20) label('潮汐區', cx(TIDE.d0) + baseHalf(TIDE.d0) + 40, sy(TIDE.d0));
+  else if (sy(TIDE.d0) > -20 && sy(TIDE.d0) < LH + 20) label('潮汐區', cx(TIDE.d0) + baseHalf(TIDE.d0) + 40, sy(TIDE.d0));
+
+  // 岩石、沙洲
+  for (const s of SANDS){
+    const y = sy(s.d); if (y < -70 || y > LH+70) continue;
+    if (s.rock){
+      const gm = sandGeom(s);
+      ctx.fillStyle = 'rgba(0,0,0,.2)'; ctx.beginPath(); ctx.ellipse(gm.x + 3, y + 4, gm.r, gm.r*0.85, 0, 0, Math.PI*2); ctx.fill();
+      ctx.fillStyle = '#7d7a72'; ctx.beginPath(); ctx.ellipse(gm.x, y, gm.r, gm.r*0.85, 0.3, 0, Math.PI*2); ctx.fill();
+      ctx.fillStyle = '#a19d93'; ctx.beginPath(); ctx.ellipse(gm.x - gm.r*0.25, y - gm.r*0.25, gm.r*0.5, gm.r*0.35, 0.3, 0, Math.PI*2); ctx.fill();
+      ctx.strokeStyle = 'rgba(255,255,255,.6)'; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.arc(gm.x, y, gm.r + 4, Math.PI*0.15, Math.PI*0.85); ctx.stroke();
+      continue;
+    }
+    const gm = sandGeom(s);
+    ctx.fillStyle = '#e4d19c'; ctx.strokeStyle = '#c4a96a'; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.ellipse(gm.x, y, gm.r, gm.r*1.3, 0, 0, Math.PI*2); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = '#8fae6a'; ctx.beginPath(); ctx.arc(gm.x - gm.r*0.25, y - gm.r*0.2, gm.r*0.25, 0, Math.PI*2); ctx.fill();
+  }
+  // 漂流木
+  for (const lg of LOGS){
+    const y = sy(lg.d); if (y < -60 || y > LH+60) continue;
+    const gm = logGeom(lg, T);
+    ctx.save(); ctx.translate(gm.x, y); ctx.rotate(-gm.ang);
+    ctx.fillStyle = 'rgba(0,0,0,.18)'; rrect(-lg.hl+3, -4, lg.hl*2, 12, 6); ctx.fill();
+    ctx.fillStyle = '#6b4a2b'; rrect(-lg.hl, -7, lg.hl*2, 13, 6); ctx.fill();
+    ctx.strokeStyle = '#4a3019'; ctx.lineWidth = 1.5;
+    ctx.beginPath(); ctx.moveTo(-lg.hl+8, -2); ctx.lineTo(lg.hl-10, -2); ctx.moveTo(-lg.hl+14, 2); ctx.lineTo(lg.hl-6, 2); ctx.stroke();
+    ctx.fillStyle = '#a07a4f'; ctx.beginPath(); ctx.ellipse(lg.hl-1, -0.5, 3, 6, 0, 0, Math.PI*2); ctx.fill();
+    ctx.strokeStyle = '#6b4a2b'; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(-6, -6); ctx.lineTo(-12, -14); ctx.stroke();
+    ctx.restore();
+  }
+
+  // 竹排
+  for (const rf of rafts){
+    const y = sy(rf.d); if (y < -40 || y > LH + 40) continue;
+    ctx.save(); ctx.translate(rf.x, y); ctx.globalAlpha = Math.min(1, rf.life/0.6);
+    ctx.fillStyle = 'rgba(0,0,0,.2)'; ctx.fillRect(-32, -10, 68, 24);
+    for (let k = 0; k < 6; k++){ ctx.fillStyle = k % 2 ? '#c9b06a' : '#b39a55'; rrect(-34, -12 + k*4, 68, 4.5, 2); ctx.fill(); }
+    ctx.strokeStyle = '#6b4a2b'; ctx.lineWidth = 2;
+    for (const xx of [-24, 0, 24]){ ctx.beginPath(); ctx.moveTo(xx, -13); ctx.lineTo(xx, 13); ctx.stroke(); }
+    ctx.restore();
+  }
+  // 道具木箱
+  BOXES.forEach((o, i) => {
+    if (boxGot[i]) return;
+    const y = sy(o.d) + Math.sin(T*3 + o.d)*3; if (y < -40 || y > LH + 40) return;
+    const x = boxX(o);
+    const glow = 0.5 + 0.5*Math.sin(performance.now()/180 + o.d);
+    ctx.fillStyle = 'rgba(255,230,120,' + (0.25 + 0.2*glow) + ')'; ctx.beginPath(); ctx.arc(x, y, 24, 0, Math.PI*2); ctx.fill();
+    ctx.save(); ctx.translate(x, y); ctx.rotate(Math.sin(T*2 + o.d)*0.15);
+    ctx.fillStyle = '#9a6a3a'; ctx.strokeStyle = '#5a3519'; ctx.lineWidth = 2;
+    rrect(-13, -13, 26, 26, 3); ctx.fill(); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(-13, -4); ctx.lineTo(13, -4); ctx.moveTo(-13, 5); ctx.lineTo(13, 5); ctx.stroke();
+    uprightText(0, 0, () => {
+      ctx.fillStyle = '#ffd770'; ctx.strokeStyle = '#5a2a08'; ctx.lineWidth = 3;
+      ctx.font = '900 17px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.strokeText('?', 0, 1); ctx.fillText('?', 0, 1);
+    });
+    ctx.restore();
+  });
+  // 貨物：樟腦箱、茶簍
+  CARGOS.forEach((o, i) => {
+    if (cargoGot[i]) return;
+    const y = sy(o.d) + Math.sin(T*2.5 + o.d)*3; if (y < -40 || y > LH + 40) return;
+    const x = boxX(o);
+    ctx.fillStyle = 'rgba(255,255,255,.25)'; ctx.beginPath(); ctx.arc(x, y, 20, 0, Math.PI*2); ctx.fill();
+    uprightText(x, y, () => {
+      if (o.kind === 'camphor'){
+        ctx.fillStyle = '#c8a46a'; ctx.strokeStyle = '#6b4a2b'; ctx.lineWidth = 2; rrect(-12, -10, 24, 20, 2); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = '#6b2a10'; ctx.font = '900 11px "Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif';
+        ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText('腦', 0, 1);
+      } else {
+        ctx.fillStyle = '#b8955a'; ctx.beginPath(); ctx.moveTo(-12, -9); ctx.lineTo(12, -9); ctx.lineTo(9, 11); ctx.lineTo(-9, 11); ctx.closePath(); ctx.fill();
+        ctx.strokeStyle = '#7a5a2a'; ctx.lineWidth = 1.2;
+        for (let k = -6; k <= 9; k += 5){ ctx.beginPath(); ctx.moveTo(-11, k); ctx.lineTo(11, k); ctx.stroke(); }
+        ctx.fillStyle = '#4f7a3e'; ctx.beginPath(); ctx.ellipse(0, -9, 11, 4, 0, 0, Math.PI*2); ctx.fill();
+      }
+    });
+  });
+
+  // 平安符
+  CHARMS.forEach((ch, i) => {
+    if (charmGot[i]) return;
+    const y = sy(ch.d) + Math.sin(T*3 + ch.d)*3; if (y < -40 || y > LH+40) return;
+    const x = charmX(ch);
+    const glow = 0.5 + 0.5*Math.sin(performance.now()/200 + ch.d);
+    ctx.fillStyle = 'rgba(255,90,60,' + (0.18 + 0.15*glow) + ')';
+    ctx.beginPath(); ctx.arc(x, y, 22, 0, Math.PI*2); ctx.fill();
+    ctx.save(); ctx.translate(x, y); ctx.rotate(Math.sin(T*2 + ch.d)*0.2);
+    ctx.fillStyle = '#c62f22'; ctx.strokeStyle = '#ffd770'; ctx.lineWidth = 2;
+    rrect(-11, -13, 22, 27, 4); ctx.fill(); ctx.stroke();
+    ctx.strokeStyle = '#ffd770'; ctx.lineWidth = 1.5;
+    ctx.beginPath(); ctx.moveTo(0, -13); ctx.lineTo(0, -19); ctx.stroke();
+    ctx.fillStyle = '#ffd770'; ctx.font = '900 14px "Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif';
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; if (LAND) ctx.rotate(-Math.PI/2); ctx.fillText('符', 0, 1);
+    ctx.restore();
+  });
+
+  // 碼頭與史料卡
+  const now = performance.now()/1000;
+  const cardLabels = [];
+  CPS.forEach((cp, i) => {
+    const y = sy(cp.d); if (y < -200 || y > LH+80) return;
+    const x = cpX(cp), side = Math.sign(cp.off);
+    const edge = cx(cp.d) + side*half(cp.d);
+    ctx.fillStyle = '#7a4a2a';
+    ctx.fillRect(Math.min(edge, x + side*10), y - 6, Math.abs(edge - x) - 10 + 14, 12);
+    ctx.fillStyle = '#5a3519';
+    for (let px = Math.min(edge, x + side*10); px < Math.max(edge, x + side*10); px += 10) ctx.fillRect(px, y - 6, 2, 12);
+    if (cp.bld){
+      const bx = bldX(cp.d, side);
+      ctx.fillStyle = '#7a4a2a'; ctx.fillRect(Math.min(edge, bx), y - 4, Math.abs(bx - edge), 8);   // 碼頭連到建築的步道
+      uprightText(bx, y, () => { ctx.scale(1.15, 1.15); drawBuilding(cp.bld, cp.sign); });
+    }
+    if (got[i]){
+      ctx.fillStyle = 'rgba(255,255,255,.7)'; ctx.font = '700 16px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      uprightText(x, y, () => ctx.fillText('✓', 0, 0));
+      return;
+    }
+    // 光柱
+    const gb = ctx.createLinearGradient(0, y - 190, 0, y);
+    gb.addColorStop(0, 'rgba(255,225,130,0)'); gb.addColorStop(1, 'rgba(255,225,130,.6)');
+    ctx.fillStyle = gb; ctx.fillRect(x - 24, y - 190, 48, 190);
+    // 旋轉光芒
+    ctx.save(); ctx.translate(x, y); ctx.rotate(now*0.9);
+    ctx.fillStyle = 'rgba(255,215,90,.4)';
+    for (let k=0; k<10; k++){ const a0 = k*Math.PI/5; ctx.beginPath(); ctx.moveTo(0,0); ctx.arc(0, 0, 56, a0, a0 + 0.22); ctx.closePath(); ctx.fill(); }
+    ctx.restore();
+    const rg = ctx.createRadialGradient(x, y, 4, x, y, 40);
+    rg.addColorStop(0, 'rgba(255,240,180,.95)'); rg.addColorStop(1, 'rgba(255,215,90,0)');
+    ctx.fillStyle = rg; ctx.beginPath(); ctx.arc(x, y, 40, 0, Math.PI*2); ctx.fill();
+    // 卡片本體（上下漂浮）
+    const by = y + Math.sin(now*3 + i)*5;
+    ctx.save(); ctx.translate(x, by); ctx.rotate(Math.sin(now*2 + i)*0.1);
+    ctx.fillStyle = 'rgba(0,0,0,.25)'; rrect(-16, -20, 36, 46, 5); ctx.fill();
+    ctx.fillStyle = '#fbf1d3'; ctx.strokeStyle = '#8b5a2b'; ctx.lineWidth = 3;
+    rrect(-19, -25, 38, 48, 5); ctx.fill(); ctx.stroke();
+    ctx.strokeStyle = '#c9a66b'; ctx.lineWidth = 3;
+    ctx.beginPath(); ctx.moveTo(-11, -14); ctx.lineTo(11, -14); ctx.moveTo(-11, -5); ctx.lineTo(11, -5); ctx.moveTo(-11, 4); ctx.lineTo(4, 4); ctx.stroke();
+    ctx.fillStyle = '#c62f22'; ctx.fillRect(3, 9, 10, 10);
+    ctx.restore();
+    // 閃光
+    for (let k=0; k<4; k++){
+      const a0 = now*1.6 + k*Math.PI/2, rr = 36 + Math.sin(now*4 + k)*6;
+      const sx = x + Math.cos(a0)*rr, sy2 = by + Math.sin(a0)*rr;
+      ctx.fillStyle = 'rgba(255,255,255,' + (0.6 + 0.4*Math.sin(now*6 + k)) + ')';
+      ctx.beginPath(); ctx.moveTo(sx, sy2-6); ctx.lineTo(sx+2, sy2); ctx.lineTo(sx, sy2+6); ctx.lineTo(sx-2, sy2); ctx.closePath(); ctx.fill();
+      ctx.beginPath(); ctx.moveTo(sx-6, sy2); ctx.lineTo(sx, sy2+2); ctx.lineTo(sx+6, sy2); ctx.lineTo(sx, sy2-2); ctx.closePath(); ctx.fill();
+    }
+    cardLabels.push(['史料卡・' + CARDS[cp.card].name, x, by - 50]);
+  });
+
+  // 說書人
+  NPCS.forEach((n, i) => {
+    const cp = CPS[i], nd = cp.d + 85, side = Math.sign(cp.off);   // 站在建築上游一點
+    const y = sy(nd); if (y < -60 || y > LH+60) return;
+    const x = clamp(cx(nd) + side*(baseHalf(nd) + 26), 34, LW - (LAND ? 50 : 80));
+    const done = npcDone[i];
+    uprightText(x, y, () => {
+      if (state === 'talk' && talkNpc === i){
+        const pr = 30 + Math.sin(performance.now()/200)*4;
+        ctx.strokeStyle = 'rgba(255,215,112,.9)'; ctx.lineWidth = 3;
+        ctx.beginPath(); ctx.arc(0, -4, pr, 0, Math.PI*2); ctx.stroke();
+      }
+      ctx.scale(1.7, 1.7);
+      ctx.fillStyle = 'rgba(0,0,0,.2)'; ctx.beginPath(); ctx.ellipse(0, 16, 14, 5, 0, 0, Math.PI*2); ctx.fill();
+      const col = { boatman:'#5b6b7a', granny:'#8a4a6a', merchant:'#7a3b12', tea:'#4f7a3e', fisher:'#3d6f8f' }[n.look];
+      ctx.fillStyle = col; rrect(-9, -4, 18, 20, 5); ctx.fill();
+      ctx.fillStyle = '#f2c79a'; ctx.beginPath(); ctx.arc(0, -10, 7, 0, Math.PI*2); ctx.fill();
+      ctx.fillStyle = '#d9b26a'; ctx.beginPath(); ctx.moveTo(-12, -12); ctx.lineTo(0, -21); ctx.lineTo(12, -12); ctx.closePath(); ctx.fill();
+      if (!done && !(state === 'talk' && talkNpc === i)){
+        const bob = Math.sin(performance.now()/250 + i)*2;
+        ctx.fillStyle = '#fff'; ctx.strokeStyle = '#8b5a2b'; ctx.lineWidth = 2;
+        rrect(8, -44 + bob, 34, 22, 8); ctx.fill(); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(14, -23 + bob); ctx.lineTo(10, -15 + bob); ctx.lineTo(20, -23 + bob); ctx.fill();
+        ctx.fillStyle = '#8b5a2b';
+        for (let k = 0; k < 3; k++){ ctx.beginPath(); ctx.arc(17 + k*8, -33 + bob, 2.2, 0, Math.PI*2); ctx.fill(); }
+      }
+    });
+  });
+
+  // 起點、終點的景物
+  for (const sc of SCENES){
+    const y = sy(sc.d); if (y < -90 || y > LH+90) continue;
+    uprightText(bldX(sc.d, sc.side), y, () => { ctx.scale(1.25, 1.25); drawScene(sc.type, sc.text); });
+  }
+  // 起點線（彩旗）
+  const sd0 = ST.d0 + 150, sty = sy(sd0);
+  if (sty > -20 && sty < LH+20){
+    const l0 = cx(sd0) - baseHalf(sd0), r0 = cx(sd0) + baseHalf(sd0);
+    ctx.strokeStyle = 'rgba(255,255,255,.85)'; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.moveTo(l0, sty); ctx.lineTo(r0, sty); ctx.stroke();
+    for (let x = l0 + 10, k = 0; x < r0 - 5; x += 22, k++){
+      ctx.fillStyle = ['#c62f22','#ffd770','#2f6fa8','#4f8a3e'][k % 4];
+      ctx.beginPath(); ctx.moveTo(x, sty); ctx.lineTo(x + 6, sty + 10); ctx.lineTo(x + 12, sty); ctx.closePath(); ctx.fill();
+    }
+  }
+  // 終點線
+  // 全程模式：中游、下游的分段標示
+  if (stageId === 'all'){
+    for (const [bd, txt] of [[7000, '進入中游'], [14000, '進入下游']]){
+      const yy = sy(bd); if (yy < -30 || yy > LH + 30) continue;
+      ctx.strokeStyle = 'rgba(255,255,255,.6)'; ctx.lineWidth = 3; ctx.setLineDash([10, 8]);
+      ctx.beginPath(); ctx.moveTo(cx(bd) - baseHalf(bd), yy); ctx.lineTo(cx(bd) + baseHalf(bd), yy); ctx.stroke(); ctx.setLineDash([]);
+      uprightText(cx(bd), yy - 20, () => {
+        ctx.fillStyle = '#2f6fa8'; ctx.strokeStyle = '#fff'; ctx.lineWidth = 2;
+        rrect(-48, -13, 96, 26, 6); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = '#fff'; ctx.font = '900 14px "Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif';
+        ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(txt, 0, 1);
+      });
+    }
+  }
+  const L = ST.d1;
+  const fy = sy(L);
+  if (fy > -20 && fy < LH+20){
+    const left = cx(L) - baseHalf(L), right = cx(L) + baseHalf(L);
+    for (let x = left, k = 0; x < right; x += 14, k++){
+      ctx.fillStyle = k%2 ? '#fff' : '#222'; ctx.fillRect(x, fy - 7, 14, 7);
+      ctx.fillStyle = k%2 ? '#222' : '#fff'; ctx.fillRect(x, fy, 14, 7);
+    }
+    uprightText(cx(L), fy - 26, () => {
+      ctx.fillStyle = '#c62f22'; ctx.strokeStyle = '#ffd770'; ctx.lineWidth = 2;
+      rrect(-62, -15, 124, 30, 6); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = '#ffd770'; ctx.font = '900 17px "Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif';
+      ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText('終點・' + ST.to, 0, 1);
+    });
+  }
+
+  for (const tw of TOWNS){
+    const y = sy(tw.d); if (y < -30 || y > LH+30) continue;
+    if (tw.b) label(tw.name, bldX(tw.d, tw.side), y, false, 48);
+    else label(tw.name, cx(tw.d) + tw.side*(baseHalf(tw.d) + 60), y);
+  }
+  for (const cl of cardLabels) label(cl[0], cl[1], cl[2], true);
+
+  for (const p of parts){
+    const y = sy(p.d);
+    ctx.fillStyle = p.gold ? 'rgba(255,210,80,' + p.life + ')' : p.red ? 'rgba(230,70,50,' + p.life + ')' : p.splash ? 'rgba(220,240,255,' + p.life + ')' : 'rgba(255,255,255,' + (p.life*0.6) + ')';
+    ctx.beginPath(); ctx.arc(p.x, y, p.gold || p.splash || p.red ? 4 : 3 + (0.8 - p.life)*7, 0, Math.PI*2); ctx.fill();
+  }
+
+  if (state !== 'start'){ drawRivals(); drawBoat(); }
+  ctx.restore();
+  if (state === 'play' || state === 'count'){ drawProgress(); drawAhead(); }
+
+  if (state === 'start') cam += 0.6;
+}
+
+/* ========== 主迴圈 ========== */
+let last = performance.now();
+var lastBeep = 4;
+function loop(now){
+  const dt = Math.min(0.05, (now - last)/1000); last = now;
+  if (state === 'count'){
+    T += dt;  // 倒數時漂流木照樣漂
+    countT -= dt;
+    const c = $('count');
+    if (countT > 0){
+      const nC = Math.ceil(countT);
+      if (nC !== lastBeep){ lastBeep = nC; Sound.play('beep'); Voice.say(['', '一', '二', '三'][nC] || '', { pri:1, rate:1.2 }); }
+      c.textContent = nC; c.className = '';
+    }
+    else { c.textContent = '開航！'; c.className = 'small'; state = 'play'; countHide = 0.7; Sound.play('go'); Sound.startMusic(); Voice.say('開航！', { pri:1, rate:1.1 }); }
+  } else if (state === 'talk'){
+    tickTalk(dt);
+  } else if (state === 'play'){
+    if (countHide > 0){ countHide -= dt; if (countHide <= 0) $('count').style.display = 'none'; }
+    update(dt);
+  }
+  draw();
+  requestAnimationFrame(loop);
+}
+requestAnimationFrame(loop);
+</script>
+<script>if('serviceWorker' in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('sw.js').catch(()=>{});</script>
+</body>
+</html>
