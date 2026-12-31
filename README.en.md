@@ -26,4 +26,6 @@ The cards were checked line by line before release; links are on the [Chinese pa
 
 ## License
 
+Developed by emmetyu with AI assistance (Anthropic Claude). The author chose the subject, designed the gameplay, selected and checked the historical sources, and play-tested every version; the code and some text were drafted with AI and reviewed by the author. The sources on the history cards have been checked, but not yet page by page against the gazetteers; the storytellers’ lines were written for the game.
+
 Made by emmetyu in 2026, non-commercial. [CC BY-NC-SA 4.0](LICENSE). Place names, temple names and related content belong to their owners and are not covered. The game is not affiliated with or licensed by any temple that appears in it. All artwork is drawn in code; no photos are used.
